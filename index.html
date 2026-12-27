@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Мой 2027</title>
+<meta name="description" content="Минималистичный планер: большие цели, маленькие шаги и ежедневные привычки.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Мой 2027"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#191918" media="(prefers-color-scheme:dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191918);--ink:light-dark(#2b2926,#ebe8e2);--mute:light-dark(#6f6a63,#a39d94);--line:light-dark(#e8e4de,#35332f);--soft:light-dark(#f6f4f0,#232220);
+--s0:light-dark(#6f90ad,#86a6c2);--s1:light-dark(#7d9c76,#94b38d);--s2:light-dark(#d29a4e,#dcae6c);--s3:light-dark(#b56d5c,#cb8877)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,8vw,44px);line-height:1.08;font-weight:800;overflow-wrap:anywhere}h2{font-size:20px;line-height:1.25}h3{font-size:17px;line-height:1.3}
+a{color:inherit}.mute{color:var(--mute)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;padding:0 12px;border-radius:12px}
+.main{background:var(--ink);color:var(--bg);font-weight:700;padding:0 18px}.quiet{background:var(--soft);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--s0);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header,main{max-width:1040px;margin:auto;padding-inline:max(16px,4vw)}
+header{display:flex;align-items:center;gap:4px;padding-top:calc(10px + env(safe-area-inset-top))}header button+button{margin-left:0!important}
+.login{max-width:400px;margin:6vh auto 0}.login h1{margin-bottom:8px}.login form{margin-top:22px}.or{text-align:center;color:var(--mute)}.err{color:var(--s3);font-weight:600;min-height:1.5em}.wide{width:100%}
+header a{text-decoration:none;color:var(--mute);font-weight:700;min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:12px}
+header a:first-child{margin-left:-12px}
+header a[aria-current]{color:var(--ink)}header button{margin-left:auto}
+main{padding-block:18px 110px}
+.note{background:var(--soft);border-radius:14px;padding:12px 16px;margin-top:10px}
+.two{display:grid;gap:32px;margin-top:20px}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px}}
+.sum{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}.sum b{font-size:clamp(32px,8vw,44px);line-height:1.08;font-weight:800}
+.road{width:100%;display:block}.road a{cursor:pointer}.road text{fill:var(--ink);text-anchor:middle;font-weight:700;font-size:16px}.road .n{fill:var(--mute);font-weight:600;font-size:15px}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:6px;background:var(--ink);transition:width .35s}
+.goal{display:block;text-decoration:none;padding:16px 0;border-top:1px solid var(--line)}
+.goal div:first-child{display:flex;justify-content:space-between;gap:16px;margin-bottom:9px;font-weight:700}.goal small{font-size:14px;color:var(--mute);display:block;margin-top:7px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.empty{padding:26px 0;border-top:1px solid var(--line);display:grid;gap:12px;justify-items:start}
+/* map */
+.map{margin-top:28px;max-width:720px}
+.stop{position:relative;padding:0 0 22px 46px}
+.stop::before{content:"";position:absolute;left:14px;top:30px;bottom:-4px;width:2px;background:var(--line)}.stop:last-child::before{display:none}
+.stop>svg{position:absolute;left:0;top:0;width:30px;height:30px}
+.stop .h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-height:30px}
+.stop .h a{text-decoration:none}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start;margin-left:-12px}
+.map .step{position:relative}.map .step::before{content:"";position:absolute;left:-20px;top:-12px;width:26px;height:35px;border:solid var(--line);border-width:0 0 2px 2px;border-bottom-left-radius:14px}
+.ck{width:44px;height:44px;padding:11px;border-radius:50%}
+.ck i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:2px solid var(--mute);background:var(--bg);transition:background .2s}
+.ck[aria-checked=true] i{background:var(--ink);border-color:var(--ink)}.ck[aria-checked=true] i::after{content:"";width:9px;height:5px;border:solid var(--bg);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.tx{width:100%;text-align:left;padding:10px 4px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}.tx small{display:inline-block;width:100%;color:var(--mute);font-size:14px;font-weight:400}
+.dn>.tx{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}
+.sub{grid-column:2;margin-left:0}.sub::before{display:none}.sub .tx{font-weight:400}
+.add{color:var(--mute);margin-left:-12px;font-weight:600}
+.wk{margin-top:26px;max-width:720px}.wk h2{padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:18px 0 4px;max-width:720px}
+.days a{text-decoration:none;display:grid;justify-items:center;gap:4px;padding:8px 0;border-radius:14px;font-size:14px;color:var(--mute)}.days a[aria-current]{background:var(--soft);color:var(--ink);font-weight:700}
+.days span{position:relative;display:grid;place-items:center;width:38px;height:38px;font-weight:700;font-size:15px;color:var(--ink)}.days svg{position:absolute;inset:0}.days b{position:relative}
+.hm{padding:12px 0;max-width:720px}.hm p{display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-bottom:6px}
+.cells{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:2px}.cells i{aspect-ratio:1;border-radius:3px;background:var(--soft)}.cells .o{background:var(--line)}.cells .t{outline:2px solid var(--ink);outline-offset:0}
+</style>
+<header hidden><a href="#year" id="nY">Год</a><a href="#month" id="nM">Месяц</a><a href="#day" id="nD">День</a><button class="quiet" id="new" disabled>+ Цель</button><button id="me" aria-label="Профиль" style="padding:0 6px"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="13" cy="9.5" r="4.5"/><path d="M4.5 22.5c1.2-4.6 4.5-6.5 8.5-6.5s7.3 1.9 8.5 6.5" stroke-linecap="round"/></svg></button></header>
+<main><p id="note" class="note" role="status" hidden></p><div id="view"><h1>Мой 2027</h1><p class="mute" style="margin-top:8px">Загружаю…</p></div></main>
+
+<style>
+dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding:22px;width:min(480px,calc(100vw - 24px));max-height:88%;overflow:auto;box-shadow:0 20px 60px #0004}
+dialog::backdrop{background:#0006}
+form{display:grid;gap:14px}label{display:grid;gap:5px;font-weight:700;font-size:15px}
+input,textarea,select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:10px 12px;font-size:16px;font-weight:400}textarea{min-height:76px;resize:vertical}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:700;font-size:15px;padding:0 0 5px}.wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.wd label{position:relative;display:grid;place-items:center;height:44px;border-radius:12px;background:var(--soft);cursor:pointer}.wd input{position:absolute;inset:0;opacity:0;min-height:0;height:100%;cursor:pointer}.wd label:has(:checked){background:var(--ink);color:var(--bg)}.wd label:has(:focus-visible){outline:2px solid var(--s0);outline-offset:2px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 32px);min-height:48px}#toast button{font-weight:800}
+</style>
+<dialog id="gd" aria-labelledby="gh"><form id="gf"><h2 id="gh">Новая цель</h2>
+<label>Большая цель<input id="g-title" required maxlength="160" autocomplete="off" placeholder="Чего хочу достичь в 2027"></label>
+<label>Подробности, если нужны<textarea id="g-why" maxlength="1200" placeholder="Почему это важно, с чего начинаю, сколько времени есть"></textarea></label>
+<div class="pair"><label>С месяца<select id="g-from"></select></label><label>По месяц<select id="g-to"></select></label></div>
+<div class="row"><button class="main" id="g-ai" value="ai">Разделить на шаги</button><button class="quiet" id="g-save" value="save">Создать без шагов</button><button type="button" data-close>Отмена</button></div>
+<button type="button" id="g-del" class="mute" style="justify-self:start;margin-left:-12px">Удалить цель</button></form></dialog>
+<dialog id="sd" aria-labelledby="sh"><form id="sf"><h2 id="sh">Шаг</h2>
+<label>Что сделать<input id="s-text" required maxlength="240" autocomplete="off"></label>
+<div class="pair" id="s-when"><label>Месяц<select id="s-m"></select></label><label>Неделя<select id="s-w"></select></label></div>
+<div class="row"><button class="main" id="s-save">Сохранить</button><button type="button" data-close>Закрыть</button></div>
+<div class="row" id="s-more"><button type="button" class="quiet" id="s-ai">Разделить ещё мельче</button><button type="button" class="quiet" id="s-sub">Добавить подшаг</button><button type="button" class="mute" id="s-del">Удалить</button></div></form></dialog>
+<dialog id="hd" aria-labelledby="hh"><form id="hf"><h2 id="hh">Новая привычка</h2>
+<label>Что делать каждый день<input id="h-text" required maxlength="120" autocomplete="off" placeholder="Например: читать 10 страниц"></label>
+<fieldset><legend>По каким дням</legend><div class="wd" id="h-wd"></div></fieldset>
+<div class="row"><button class="main" id="h-save">Добавить</button><button type="button" data-close>Закрыть</button><button type="button" class="mute" id="h-del">Удалить</button></div></form></dialog>
+<dialog id="ad" aria-labelledby="ah"><form id="af"><h2 id="ah">Разделить с Claude</h2>
+<p>Скопируйте запрос, отправьте его в Claude и вставьте сюда ответ. Шаги добавятся сами.</p>
+<div class="row"><button type="button" class="main" id="a-copy">Скопировать запрос</button><a class="quiet" style="padding:10px 14px;border-radius:12px;font-weight:600;text-decoration:none" href="https://claude.ai/new" target="_blank" rel="noopener">Открыть Claude</a></div>
+<label>Ответ Claude<textarea id="a-text" required placeholder="Вставьте ответ целиком"></textarea></label><p class="err" id="a-err" role="alert"></p>
+<div class="row"><button class="main">Добавить шаги</button><button type="button" data-close>Закрыть</button></div></form></dialog>
+<dialog id="md" aria-labelledby="mh"><div style="display:grid;gap:14px"><h2 id="mh">Профиль</h2><p id="m-mail" class="mute"></p>
+<div class="row"><button class="quiet" id="m-save">Скачать копию</button><button class="quiet" id="m-load">Загрузить копию</button><input id="m-file" type="file" accept=".json,application/json" hidden></div>
+<p class="mute" id="m-inst"></p><p class="err" id="m-err" role="alert"></p>
+<div class="row"><button class="main" id="m-out">Выйти</button><button data-close>Закрыть</button></div>
+<button class="mute" id="m-del" style="justify-self:start;margin-left:-12px">Удалить аккаунт и все данные</button>
+<div id="m-sure" class="note" hidden><p style="margin-bottom:10px">Все цели, шаги и привычки удалятся навсегда.</p><div class="row"><button class="main" id="m-yes">Удалить навсегда</button><button id="m-no">Отмена</button></div></div></div></dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>Отменить</button></div>
+
+<script src="config.js"></script>
+<script>{
+const Y=2027,$=i=>document.getElementById(i),view=$('view');
+const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const GEN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const SH=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const col=m=>`var(--s${Math.floor(m%12/3)})`;
+const plural=(n,a,b,c)=>{const d=n%10,h=n%100;return n+' '+(d==1&&h!=11?a:d>1&&d<5&&(h<12||h>14)?b:c)};
+const now=()=>{const d=new Date;return d.getFullYear()<Y?1:d.getFullYear()>Y?13:d.getMonth()+1};
+const curM=()=>Math.min(12,now());
+const weekName=(m,w)=>w?`${w*7-6}–${w<4?w*7:new Date(Y,m,0).getDate()} ${GEN[m-1]}`:'В течение месяца';
+let G={},H={},ready=false,hReady=false,undo,tT,ctx=null,F,U,stops=[];const sample=true;
+
+/* progress: a step with substeps counts by its substeps */
+const val=s=>s.subs?.length?s.subs.filter(x=>x.d).length/s.subs.length:s.d?1:0;
+const prog=a=>{const v=a.reduce((n,s)=>n+val(s),0);return{n:a.length,d:a.filter(s=>val(s)==1).length,p:a.length?Math.floor(v/a.length*100+1e-6):0}};
+const goals=()=>Object.values(G).sort((a,b)=>(a.at||0)-(b.at||0));
+const all=()=>goals().flatMap(g=>g.steps.map(s=>({...s,g})));
+const ring=(p,m)=>`<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="var(--bg)" stroke="var(--line)" stroke-width="4"/>${p?`<circle cx="15" cy="15" r="12" fill="${p==100?col(m):'none'}" stroke="${col(m)}" stroke-width="4" pathLength="100" stroke-dasharray="${p} 100" transform="rotate(-90 15 15)"/>`:''}</svg>`;
+const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
+
+const T=i=>i.startsWith('hb')?H:G;
+/* saving: Firestore queues writes offline and sends them in order */
+const ref=i=>F.d.doc(F.db,'users',U.uid,T(i)==H?'habits':'goals',i);
+const oops=e=>{console.error(e);say('Не удалось сохранить. Проверьте интернет и попробуйте ещё раз.')};
+const save=i=>(T(i)[i]?F.d.setDoc(ref(i),clone(T(i)[i])):F.d.deleteDoc(ref(i))).catch(oops);
+function change(ids,fn,msg){if(!ready)return;ids=[].concat(ids);const was=ids.map(i=>[i,T(i)[i]&&clone(T(i)[i])]);fn();ids.forEach(save);draw();
+  if(msg)say(msg,()=>{was.forEach(([i,g])=>{g?T(i)[i]=g:delete T(i)[i];save(i)});draw()})}
+function say(t,u){const b=$('toast');b.hidden=false;b.firstChild.textContent=t;b.lastChild.hidden=!u;undo=u;clearTimeout(tT);tT=setTimeout(()=>b.hidden=true,7000)}
+$('toast').lastChild.onclick=()=>{$('toast').hidden=true;undo?.()};
+
+/* views */
+function road(){const st=all(),X=[45,135,225,315],c=now();
+  return `<svg class="road" viewBox="-14 6 388 290" aria-label="Карта года"><path d="M45 40H315A48 48 0 0 1 315 136H45A48 48 0 0 0 45 232H315" fill="none" stroke="var(--line)" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/>`+MN.map((n,i)=>{
+    const r=Math.floor(i/4),x=X[r==1?3-i%4:i%4],y=40+r*96,q=prog(st.filter(s=>s.m==i+1)),k=col(i+1);
+    return `<a href="#m${i+1}" aria-label="${n}: ${q.d} из ${q.n}"><circle cx="${x}" cy="${y}" r="27" fill="${i+1==c?'var(--soft)':'var(--bg)'}" stroke="var(--line)" stroke-width="5"/>${q.p?`<circle cx="${x}" cy="${y}" r="27" fill="none" stroke="${k}" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="${q.p} 100" transform="rotate(-90 ${x} ${y})"/>`:''}<text x="${x}" y="${y+5.5}"${i+1==c?` style="fill:${k}"`:''}>${SH[i]}</text><text class="n" x="${x}" y="${y+49}">${q.n?q.d+' / '+q.n:'·'}</text></a>`}).join('')+'</svg>'}
+function yearLine(){const d=new Date,a=new Date(Y,0,1),z=new Date(Y+1,0,1),day=864e5;
+  if(d<a){const n=Math.round((a-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/day);return'До начала года '+plural(n,'день','дня','дней')}
+  return d>=z?'Год завершён':`Прошло ${Math.floor((d-a)/(z-a)*100)}% года`}
+function vYear(){const gs=goals(),q=prog(all());
+  return `<div class="sum"><h1>2027</h1><b>${q.p}%</b></div><div class="sum mute" style="margin:6px 0 12px"><span>${yearLine()}</span><span>${q.d} из ${plural(q.n,'шага','шагов','шагов')}</span></div>${bar(q.p)}
+  <div class="two"><section>${road()}</section><section><h2 style="margin-bottom:12px">Мои цели</h2>${gs.map(g=>{const p=prog(g.steps),nx=g.steps.filter(s=>val(s)<1).sort((a,b)=>a.m-b.m||(a.w||5)-(b.w||5))[0];
+    return `<a class="goal" href="#g-${esc(g.id)}"><div><span>${esc(g.title)}</span><span>${p.p}%</span></div>${bar(p.p)}<small>${nx?'Дальше: '+esc(nx.t):p.n?'Все шаги выполнены':'Пока без шагов'}</small></a>`}).join('')||`<div class="empty"><p>Напишите одну большую цель, и она разложится на месяцы и маленькие шаги.</p><button class="main" data-a="new">Добавить первую цель</button></div>`}</section></div>`}
+function stepRow(g,s,meta){const k=g.id+'|'+s.id,on=val(s)==1;
+  return `<div class="step ${on?'dn':''}"><button class="ck" role="checkbox" aria-checked="${on}" aria-label="${esc(s.t)}" data-a="tick" data-k="${esc(k)}"><i></i></button><button class="tx" data-a="edit" data-k="e|${esc(k)}">${esc(s.t)}${meta||s.subs?.length?`<small>${esc([meta,s.subs?.length?s.subs.filter(x=>x.d).length+' из '+s.subs.length:''].filter(Boolean).join(' · '))}</small>`:''}</button>
+  ${(s.subs||[]).map(u=>`<div class="step sub ${u.d?'dn':''}"><button class="ck" role="checkbox" aria-checked="${!!u.d}" aria-label="${esc(u.t)}" data-a="tick" data-k="${esc(k+'|'+u.id)}"><i></i></button><button class="tx" data-a="edit" data-k="e|${esc(k+'|'+u.id)}">${esc(u.t)}</button></div>`).join('')}</div>`}
+function vMonth(m){const st=all().filter(s=>s.m==m),q=prog(st),left=st.filter(s=>val(s)<1);
+  return `<div class="sum"><h1>${MN[m-1]}</h1><b>${q.p}%</b></div><div class="sum" style="margin:4px 0 12px"><span class="mute">${q.d} из ${plural(q.n,'шага','шагов','шагов')}</span><span class="row"><button class="quiet" data-a="go" data-k="m${m-1}" aria-label="Предыдущий месяц" ${m<2?'disabled':''}>←</button><button class="quiet" data-a="go" data-k="m${m+1}" aria-label="Следующий месяц" ${m>11?'disabled':''}>→</button></span></div>${bar(q.p)}
+  ${now()>m&&m<12&&left.length?`<div class="note row" style="justify-content:space-between"><span>${plural(left.length,'шаг остался','шага остались','шагов остались')} с этого месяца</span><button class="main" data-a="move" data-k="${m}">Перенести в ${MN[m].toLowerCase()}</button></div>`:''}
+  ${[1,2,3,4,0].map(w=>{const a=st.filter(s=>(s.w||0)==w);return a.length?`<section class="wk"><h2>${weekName(m,w)}</h2>${a.map(s=>stepRow(s.g,s,s.g.title)).join('')}</section>`:''}).join('')||`<div class="empty" style="margin-top:26px"><p>На этот месяц шагов пока нет.</p>${goals().length?'':'<button class="main" data-a="new">Добавить цель</button>'}</div>`}
+  ${goals().length?`<div class="row" style="margin-top:24px">${goals().map(g=>`<button class="quiet" data-a="add" data-k="${esc(g.id)}|${m}">+ ${esc(g.title.length>28?g.title.slice(0,27)+'…':g.title)}</button>`).join('')}</div>`:''}`}
+function vGoal(g){const q=prog(g.steps);
+  const ms=MN.map((_,i)=>i+1).filter(m=>m>=g.from&&m<=g.to||g.steps.some(s=>s.m==m));
+  return `<div class="sum"><h1>${esc(g.title)}</h1><b>${q.p}%</b></div>${g.why?`<p class="mute" style="margin-top:8px;max-width:640px;white-space:pre-line">${esc(g.why)}</p>`:''}<p class="mute" style="margin:8px 0 12px">${q.d} из ${plural(q.n,'шага','шагов','шагов')}</p>${bar(q.p)}
+  <div class="row" style="margin-top:16px"><button class="${q.n?'quiet':'main'}" data-a="split" data-k="${esc(g.id)}">${q.n?'Предложить ещё шаги':'Разделить на шаги'}</button><button class="quiet" data-a="gedit" data-k="${esc(g.id)}">Изменить цель</button></div>
+  <div class="map">${ms.map(m=>{const a=g.steps.filter(s=>s.m==m).sort((x,y)=>(x.w||5)-(y.w||5)),p=prog(a);
+    return `<section class="stop">${ring(p.p,m)}<div class="h"><h3><a href="#m${m}">${MN[m-1]}</a></h3><span class="mute">${p.n?p.d+' / '+p.n:''}</span></div>${g.ms?.[m]?`<p class="mute">${esc(g.ms[m])}</p>`:''}${a.map(s=>stepRow(g,s,s.w?weekName(m,s.w):'')).join('')}<button class="add" data-a="add" data-k="${esc(g.id)}|${m}">+ Шаг</button></section>`}).join('')}</div>`}
+/* daily tracker */
+const WD=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const at=(i,n=0)=>{const[y,m,d]=i.split('-').map(Number);return new Date(y,m-1,d+n)};
+const today=()=>iso(new Date),dow=i=>(at(i).getDay()+6)%7;
+const habits=()=>Object.values(H).sort((a,b)=>(a.at||0)-(b.at||0));
+const onDay=(h,i)=>h.wd.includes(dow(i)),due=(h,i)=>!!h.days[i]||i>=h.from&&onDay(h,i);
+const dayP=i=>{const a=habits().filter(h=>due(h,i));return{n:a.length,d:a.filter(h=>h.days[i]).length,p:a.length?Math.round(a.filter(h=>h.days[i]).length/a.length*100):0}};
+function streak(h,i){let n=0;if(!h.days[i])i=iso(at(i,-1));for(let k=0;k<800;k++){if(h.days[i])n++;else if(i<h.from||onDay(h,i))break;i=iso(at(i,-1))}return n}
+function vDay(i){if(!hReady)return'<h1>День</h1><p class="mute" style="margin-top:8px">Загружаю привычки…</p>';
+  const t=today(),d=at(i),m=d.getMonth()+1,q=dayP(i),mon=iso(at(i,-dow(i))),a=habits().filter(h=>due(h,i)),fut=i>t,wk=Math.min(4,Math.ceil(d.getDate()/7));
+  const st=d.getFullYear()==Y?all().filter(s=>s.m==m&&s.w==wk):[],pre=i.slice(0,8),len=new Date(d.getFullYear(),m,0).getDate();
+  return `<div class="sum"><h1>${d.getDate()} ${GEN[m-1]}</h1><b>${q.p}%</b></div><div class="sum" style="margin:4px 0 12px"><span class="mute">${i==t?'Сегодня, ':''}${d.toLocaleDateString('ru',{weekday:'long'})}</span><span class="row">${i==t?'':'<button data-a="go" data-k="day">Сегодня</button>'}<button class="quiet" data-a="go" data-k="d-${iso(at(i,-7))}" aria-label="Предыдущая неделя">←</button><button class="quiet" data-a="go" data-k="d-${iso(at(i,7))}" aria-label="Следующая неделя">→</button></span></div>${bar(q.p)}
+  <nav class="days" aria-label="Дни недели">${WD.map((n,k)=>{const x=iso(at(mon,k)),z=dayP(x);return `<a href="#d-${x}" data-k="d-${x}" ${x==i?'aria-current="date"':''} aria-label="${n} ${at(x).getDate()}: ${z.d} из ${z.n}">${n}<span>${ring(z.p,at(x).getMonth()+1)}<b${z.p==100?' style="color:var(--bg)"':''}>${at(x).getDate()}</b></span></a>`}).join('')}</nav>
+  <section class="wk"><h2>Каждый день</h2>${a.map(h=>{const n=streak(h,i),k=h.id+'|'+i;return `<div class="step ${h.days[i]?'dn':''}"><button class="ck" role="checkbox" aria-checked="${!!h.days[i]}" aria-label="${esc(h.t)}" data-a="ht" data-k="${esc(k)}" ${fut?'disabled':''}><i></i></button><button class="tx" data-a="hedit" data-k="e|${esc(h.id)}">${esc(h.t)}${n?`<small>${plural(n,'раз','раза','раз')} подряд</small>`:''}</button></div>`}).join('')||`<p class="mute" style="padding:12px 0">${habits().length?'На этот день привычек нет.':'Добавьте то, что хотите делать каждый день.'}</p>`}<button class="add" style="margin-left:-12px" data-a="hnew">+ Привычка</button></section>
+  ${st.length?`<section class="wk"><h2>Шаги этой недели</h2>${st.map(s=>stepRow(s.g,s,s.g.title)).join('')}</section>`:''}
+  ${habits().length?`<section class="wk"><h2>${MN[m-1]} по дням</h2>${habits().map(h=>{const ds=Array.from({length:len},(_,k)=>pre+String(k+1).padStart(2,'0')),n=ds.filter(x=>h.days[x]).length,z=ds.filter(x=>due(h,x)).length;
+    return `<div class="hm"><p><b>${esc(h.t)}</b><span class="mute" style="flex:none">${n} из ${z}</span></p><div class="cells" role="img" aria-label="Выполнено ${n} из ${z}">${ds.map(x=>`<i class="${x==t?'t ':''}${x<=t&&due(h,x)?'o':''}"${h.days[x]?` style="background:${col(m)}"`:''}></i>`).join('')}</div></div>`}).join('')}</section>`:''}`}
+let last='';
+function draw(){if(!ready)return;const h=location.hash.slice(1)||'year',foc=document.activeElement?.dataset?.k;let m,g,i;
+  if(h[0]=='g'&&h[1]=='-')g=G[h.slice(2)];else if(h=='month')m=curM();else if(/^m([1-9]|1[0-2])$/.test(h))m=+h.slice(1);else if(h=='day')i=today();else if(/^d-\d{4}-\d\d-\d\d$/.test(h))i=iso(at(h.slice(2)));
+  view.innerHTML=g?vGoal(g):m?vMonth(m):i?vDay(i):vYear();
+  $('nY').toggleAttribute('aria-current',!m&&!g&&!i);$('nM').toggleAttribute('aria-current',!!m);$('nD').toggleAttribute('aria-current',!!i);
+  if(foc){const e=[...view.querySelectorAll('[data-k]')].find(e=>e.dataset.k==foc);e?.focus({preventScroll:true})}
+  if(last!=h){if(!(i&&/^d/.test(last)))scrollTo(0,0);last=h}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+addEventListener('hashchange',draw);
+
+const find=k=>{const[a,b,c]=k.split('|'),g=G[a],s=g?.steps.find(x=>x.id==b),u=c&&s?.subs?.find(x=>x.id==c);return{g,s,u}};
+view.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.k;
+  ({new:()=>openGoal(),go:()=>location.hash=k,
+  tick(){const{g,s,u}=find(k);if(!s)return;change(g.id,()=>{if(u){u.d=!u.d;s.d=val(s)==1}else{s.d=val(s)<1;s.subs?.forEach(x=>x.d=s.d)}})},
+  edit(){const[,a,s,u]=k.split('|');openStep({gid:a,sid:s,uid:u})},
+  add(){const[a,m]=k.split('|');openStep({gid:a,m:+m})},
+  ht(){const[a,d]=k.split('|'),h=H[a];if(h&&d<=today()){const on=!h.days[d];on?h.days[d]=1:delete h.days[d];draw();F.d.setDoc(ref(a),{days:{[d]:on?1:F.d.deleteField()}},{merge:true}).catch(oops)}},
+  hnew:()=>openHabit(),hedit:()=>openHabit(k.slice(2)),
+  gedit:()=>openGoal(k),split:()=>split(k),
+  move(){const m=+k;change(goals().filter(g=>g.steps.some(s=>s.m==m&&val(s)<1)).map(g=>g.id),()=>goals().forEach(g=>g.steps.forEach(s=>{if(s.m==m&&val(s)<1){s.m=m+1;s.w=0}})),'Шаги перенесены')}})[b.dataset.a]()};
+$('new').onclick=()=>openGoal();
+
+/* dialogs */
+const opts=a=>a.map((t,i)=>`<option value="${i+1}">${t}</option>`).join('');
+for(const i of['g-from','g-to','s-m'])$(i).innerHTML=opts(MN);
+const weeks=()=>{const v=$('s-w').value||0;$('s-w').innerHTML=[0,1,2,3,4].map(w=>`<option value="${w}">${w?weekName(+$('s-m').value,w):'Любая'}</option>`).join('');$('s-w').value=v};
+$('s-m').onchange=weeks;
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+for(const d of['gd','sd','hd','ad','md'])$(d).onclose=()=>ctx=null;
+function openGoal(id){const g=G[id];ctx={f:'g',id};$('gh').textContent=g?'Изменить цель':'Новая цель';
+  $('g-title').value=g?.title||'';$('g-why').value=g?.why||'';$('g-from').value=g?.from||curM();$('g-to').value=g?.to||12;
+  $('g-ai').hidden=!!g||!sample;$('g-save').textContent=g?'Сохранить':'Создать без шагов';$('g-save').className=$('g-ai').hidden?'main':'quiet';$('g-del').hidden=!g;$('gd').showModal()}
+$('gf').onsubmit=e=>{e.preventDefault();const title=$('g-title').value.trim();if(!title)return;
+  const a=+$('g-from').value,b=+$('g-to').value,v={title,why:$('g-why').value.trim(),from:Math.min(a,b),to:Math.max(a,b)},id=ctx.id||uid(),isNew=!ctx.id;
+  const ai=isNew&&sample&&e.submitter?.id!='g-save';$('gd').close();
+  change(id,()=>G[id]={...(G[id]||{id,at:Date.now(),steps:[],ms:{}}),...v});
+  if(isNew)location.hash='g-'+id;if(ai)split(id)};
+$('g-del').onclick=()=>{const id=ctx.id;$('gd').close();location.hash='year';change(id,()=>delete G[id],'Цель удалена')};
+function openStep(c){ctx={f:'s',...c};const g=G[c.gid],s=g?.steps.find(x=>x.id==c.sid),u=c.uid&&s?.subs?.find(x=>x.id==c.uid);if(!g)return;
+  $('sh').textContent=c.sub?'Новый подшаг':u?'Подшаг':s?'Шаг':'Новый шаг';$('s-text').value=c.sub?'':u?u.t:s?.t||'';$('s-when').hidden=!!(u||c.sub);
+  $('s-m').value=s?.m||c.m||curM();weeks();$('s-w').value=s?.w||0;
+  $('s-more').hidden=!s||c.sub;$('s-ai').hidden=!!u||!sample;$('s-sub').hidden=!!u;$('s-save').textContent=s&&!c.sub?'Сохранить':'Добавить';
+  if(!$('sd').open)$('sd').showModal();$('s-text').focus()}
+$('sf').onsubmit=e=>{e.preventDefault();const t=$('s-text').value.trim(),c=ctx,g=G[c.gid];if(!t||!g)return;
+  const s=g.steps.find(x=>x.id==c.sid),m=+$('s-m').value,w=+$('s-w').value;
+  if(c.sid&&!s)return $('sd').close();
+  change(g.id,()=>{if(c.sub){(s.subs??=[]).push({id:uid(),t,d:false});s.d=false}else if(c.uid){const u=s.subs?.find(x=>x.id==c.uid);if(u)u.t=t}else if(s)Object.assign(s,{t,m,w});else g.steps.push({id:uid(),t,m,w,d:false})});
+  if(s&&!c.sub)$('sd').close();else{$('s-text').value='';$('s-text').focus();$('sh').textContent='Добавлено. Ещё один?'}};
+$('s-sub').onclick=()=>openStep({gid:ctx.gid,sid:ctx.sid,sub:true});
+$('s-del').onclick=()=>{const c=ctx,g=G[c.gid];$('sd').close();if(!g)return;change(g.id,()=>{const s=g.steps.find(x=>x.id==c.sid);if(c.uid&&s){s.subs=s.subs.filter(x=>x.id!=c.uid);if(s.subs.length)s.d=val(s)==1}else g.steps=g.steps.filter(x=>x.id!=c.sid)},'Удалено')};
+
+$('h-wd').innerHTML=WD.map((n,k)=>`<label><input type="checkbox" id="h-w${k}" aria-label="${n}">${n}</label>`).join('');
+function openHabit(id){if(!hReady)return;const h=H[id];ctx={f:'h',id};$('hh').textContent=h?'Привычка':'Новая привычка';$('h-text').value=h?.t||'';WD.forEach((_,k)=>$('h-w'+k).checked=!h||h.wd.includes(k));
+  $('h-save').textContent=h?'Сохранить':'Добавить';$('h-del').hidden=!h;$('hd').showModal()}
+$('hf').onsubmit=e=>{e.preventDefault();const t=$('h-text').value.trim();let wd=WD.map((_,k)=>k).filter(k=>$('h-w'+k).checked);if(!t)return;if(!wd.length)wd=[0,1,2,3,4,5,6];
+  const id=ctx.id||'hb'+uid();$('hd').close();change(id,()=>H[id]={...(H[id]||{id,at:Date.now(),from:today(),days:{}}),t,wd})};
+$('h-del').onclick=()=>{const id=ctx.id;$('hd').close();change(id,()=>delete H[id],'Привычка удалена')};
+
+/* splitting with Claude: copy the request, paste the answer */
+let ask=null;
+function openAsk(a){ask=a;$('a-text').value='';$('a-err').textContent='';$('ad').showModal()}
+$('a-copy').onclick=async()=>{try{await navigator.clipboard.writeText(ask.q);say('Запрос скопирован')}catch{$('a-text').value=ask.q;$('a-text').select();$('a-err').textContent='Скопируйте текст из поля вручную.'}};
+$('af').onsubmit=e=>{e.preventDefault();const t=$('a-text').value,a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf(']'),t.lastIndexOf('}'));let r;
+  try{r=JSON.parse(t.slice(a,b+1))}catch{}
+  const n=r&&ask.use(r);if(n)$('ad').close();else $('a-err').textContent='Не нашёл шаги в этом тексте. Вставьте ответ Claude целиком.'};
+function split(id){const g=G[id];if(!g)return;const from=Math.max(g.from,Math.min(curM(),g.to));
+  openAsk({q:`Раздели большую цель на ${Y} год на маленькие шаги.
+Данные: ${JSON.stringify({цель:g.title,подробности:g.why,уже_есть:g.steps.map(s=>({месяц:s.m,шаг:s.t,сделано:val(s)==1}))})}
+Правила: пиши на языке цели. Используй месяцы с ${from} по ${g.to}. На каждый месяц один короткий итог (до 8 слов) и 3-4 шага. Шаг начинается с глагола, конкретный, проверяемый, выполним за один-два подхода, до 12 слов. Самый первый шаг займёт не больше 15 минут. Нагрузка растёт постепенно. Не повторяй то, что уже есть. Не выдумывай фактов обо мне.
+Ответь только JSON: {"months":[{"m":номер месяца,"title":"итог месяца","steps":[{"t":"шаг","w":неделя 1-4}]}]}`,use(r){
+    const add=[],ms={};for(const x of Array.isArray(r?.months)?r.months:[]){const m=Math.round(+x?.m);if(!(m>=g.from&&m<=g.to))continue;if(x.title)ms[m]=String(x.title).slice(0,120);
+      for(const s of(Array.isArray(x.steps)?x.steps:[]).slice(0,8))if(s?.t)add.push({id:uid(),t:String(s.t).slice(0,240),m,w:[1,2,3,4].includes(+s.w)?+s.w:0,d:false})}
+    if(add.length&&G[id])change(id,()=>{const h=G[id];h.steps.push(...add);h.ms={...ms,...h.ms}},'Готово: '+plural(add.length,'шаг','шага','шагов'));return add.length}})}
+$('s-ai').onclick=()=>{const{gid,sid}=ctx,g=G[gid],s=g?.steps.find(x=>x.id==sid);if(!s)return;$('sd').close();
+  openAsk({q:`Раздели шаг на 3-5 совсем маленьких действий по 10-30 минут. Пиши на языке шага, начинай с глагола, до 10 слов.
+Данные: ${JSON.stringify({цель:g.title,шаг:s.t,уже_есть:(s.subs||[]).map(x=>x.t)})}
+Ответь только JSON-массивом строк.`,use(r){const a=(Array.isArray(r)?r:[]).filter(x=>typeof x=='string'&&x.trim()).slice(0,8),n=G[gid]?.steps.find(x=>x.id==sid);
+    if(a.length&&n)change(gid,()=>{(n.subs??=[]).push(...a.map(t=>({id:uid(),t:t.slice(0,240),d:false})));n.d=false},'Шаг разделён');return a.length}})};
+
+/* start */
+const note=t=>{$('note').hidden=!t;$('note').textContent=t||''};
+const mon=(v,d)=>Math.min(12,Math.max(1,Math.round(+v)||d)),okId=i=>/^[\w-]{1,60}$/.test(i),str=(v,n)=>String(v??'').slice(0,n);
+const fixS=s=>({id:okId(s?.id)?s.id:uid(),t:str(s?.t,240),m:mon(s?.m,1),w:[1,2,3,4].includes(+s?.w)?+s.w:0,d:!!s?.d,...(Array.isArray(s?.subs)&&s.subs.length?{subs:s.subs.map(u=>({id:okId(u?.id)?u.id:uid(),t:str(u?.t,240),d:!!u?.d}))}:{})});
+const fixG=(id,d)=>({id,at:+d.at||0,title:str(d.title,160),why:str(d.why,1200),from:mon(d.from,1),to:mon(d.to,12),ms:Object.fromEntries(Object.entries(d.ms||{}).filter(([k])=>/^([1-9]|1[0-2])$/.test(k)).map(([k,v])=>[k,str(v,120)])),steps:(Array.isArray(d.steps)?d.steps:[]).map(fixS)});
+const isDay=x=>/^\d{4}-\d\d-\d\d$/.test(x);
+const fixH=(id,d)=>{const wd=(Array.isArray(d.wd)?d.wd:[]).filter(x=>Number.isInteger(x)&&x>=0&&x<7);return{id,at:+d.at||0,t:str(d.t,120),from:isDay(d.from)?d.from:today(),wd:wd.length?wd:[0,1,2,3,4,5,6],days:Object.fromEntries(Object.keys(d.days||{}).filter(k=>isDay(k)&&d.days[k]).map(k=>[k,1]))}};
+let mode='in';
+function login(err=''){document.querySelector('header').hidden=true;const up=mode=='up',m=$('em')?.value||'';
+  view.innerHTML=`<div class="login"><h1>Мой 2027</h1><p class="mute">Большие цели, маленькие шаги и каждый день на одном экране.</p><form id="lf"><button type="button" class="main wide" id="goog">Войти через Google</button><p class="or">или по почте</p>
+  <label>Почта<input id="em" type="email" autocomplete="email" required></label><label>Пароль<input id="pw" type="password" minlength="6" autocomplete="${up?'new':'current'}-password" required></label><p class="err" id="lerr" role="alert"></p>
+  <button class="quiet wide">${up?'Создать аккаунт':'Войти'}</button><div class="row"><button type="button" id="lmode" class="mute">${up?'Уже есть аккаунт':'Создать аккаунт'}</button>${up?'':'<button type="button" id="lpass" class="mute">Забыли пароль?</button>'}</div></form></div>`;
+  $('em').value=m;$('lerr').textContent=err;const E=t=>$('lerr').textContent=t;
+  $('goog').onclick=()=>F.b.signInWithPopup(F.auth,new F.b.GoogleAuthProvider).catch(e=>E(why(e)));
+  $('lmode').onclick=()=>{mode=up?'in':'up';login()};
+  if(!up)$('lpass').onclick=async()=>{const v=$('em').value.trim();if(!v)return E('Сначала впишите почту.');try{await F.b.sendPasswordResetEmail(F.auth,v)}catch(e){if(!/not-found/.test(e.code))return E(why(e))}E('Если такой аккаунт есть, письмо уже отправлено.')};
+  $('lf').onsubmit=async e=>{e.preventDefault();E('');try{await(up?F.b.createUserWithEmailAndPassword:F.b.signInWithEmailAndPassword)(F.auth,$('em').value.trim(),$('pw').value)}catch(x){E(why(x))}}}
+const why=e=>{const c=String(e?.code||'');return/already-in-use/.test(c)?'Такой аккаунт уже есть. Войдите.':/weak/.test(c)?'Пароль короче 6 символов.':/credential|wrong-password|user-not-found|invalid-email/.test(c)?'Почта или пароль не подходят.':/network/.test(c)?'Нет интернета.':/popup-closed|cancelled/.test(c)?'Окно входа закрылось. Попробуйте ещё раз.':/popup/.test(c)?'Браузер заблокировал окно входа. Разрешите его или войдите по почте.':/too-many/.test(c)?'Слишком много попыток. Подождите немного.':'Не получилось. Попробуйте ещё раз.'};
+/* profile */
+$('me').onclick=()=>{$('m-mail').textContent=U?.email||'';$('m-err').textContent='';$('m-sure').hidden=true;$('m-inst').textContent=standalone()?'':howto;$('md').showModal()};
+$('m-save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'moy-2027',goals:goals(),habits:habits()})],{type:'application/json'}));a.download='moy-2027.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)};
+$('m-load').onclick=()=>$('m-file').click();
+async function load(t){const j=JSON.parse(t),g=(j.goals||[]).filter(x=>okId(x?.id)&&!x.id.startsWith('hb')&&x.title).map(x=>fixG(x.id,x)),h=(j.habits||[]).filter(x=>okId(x?.id)&&x.id.startsWith('hb')&&x.t).map(x=>fixH(x.id,x));if(!g.length&&!h.length)throw 0;
+  change([...g,...h].map(x=>x.id),()=>{g.forEach(x=>G[x.id]=x);h.forEach(x=>H[x.id]=x)},`Загружено: ${plural(g.length,'цель','цели','целей')}, ${plural(h.length,'привычка','привычки','привычек')}`)}
+$('m-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(!ready||!hReady)throw 0;await load(await f.text());$('md').close()}catch{$('m-err').textContent='Этот файл не подходит. Нужна копия из «Мой 2027».'}};
+$('m-out').onclick=async()=>{if(!navigator.onLine){$('m-err').textContent='Нет интернета. Выйдите, когда связь появится, чтобы не потерять отметки.';return}
+  await F.d.waitForPendingWrites(F.db);stops.forEach(f=>f());await F.b.signOut(F.auth);await F.d.terminate(F.db);await F.d.clearIndexedDbPersistence(F.db).catch(()=>{});location.hash='';location.reload()};
+$('m-del').onclick=()=>$('m-sure').hidden=false;$('m-no').onclick=()=>$('m-sure').hidden=true;
+$('m-yes').onclick=async()=>{if(Date.now()-Date.parse(U.metadata.lastSignInTime)>240000){$('m-err').textContent='Для безопасности выйдите, войдите снова и сразу повторите удаление.';return}
+  try{const ids=[...Object.keys(G),...Object.keys(H)].map(ref);stops.forEach(f=>f());await Promise.all(ids.map(r=>F.d.deleteDoc(r)));await F.b.deleteUser(U);location.hash='';location.reload()}catch(e){$('m-err').textContent=why(e)}};
+/* install */
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,standalone=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+const howto=ios?'Чтобы приложение было на экране телефона: в Safari нажмите «Поделиться», затем «На экран «Домой»».':'Чтобы установить приложение, откройте меню браузера и выберите «Установить» или «Добавить на главный экран».';
+function hint(){let seen;try{seen=localStorage.getItem('hint')}catch{}if(!seen&&!standalone())setTimeout(()=>{note(howto);try{localStorage.setItem('hint','1')}catch{}setTimeout(()=>{if($('note').textContent==howto)note('')},15000)},4000)}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{const u='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+  const[a,b,d]=window.TEST||await Promise.all(['app','auth','firestore'].map(x=>import(u+x+'.js')));
+  const app=a.initializeApp(FB);F={b,d,auth:b.getAuth(app),db:d.initializeFirestore(app,{localCache:d.persistentLocalCache({tabManager:d.persistentMultipleTabManager()})})};
+  b.onAuthStateChanged(F.auth,user=>{stops.forEach(f=>f());stops=[];U=user;G={};H={};ready=hReady=false;note('');$('new').disabled=true;
+    if(!U)return login();
+    document.querySelector('header').hidden=false;view.innerHTML='<h1>2027</h1><p class="mute" style="margin-top:8px">Загружаю ваши цели…</p>';
+    const slow=setTimeout(()=>note('Не удаётся загрузить цели. Проверьте интернет.'),10000),bad=e=>{console.error(e);clearTimeout(slow);note('Нет связи с сохранёнными данными. Обновите страницу.')};
+    const wait=q=>q.empty&&q.metadata.fromCache&&navigator.onLine;
+    stops=[d.onSnapshot(d.collection(F.db,'users',U.uid,'habits'),q=>{if(wait(q)&&!hReady)return;H={};q.docs.forEach(x=>H[x.id]=fixH(x.id,x.data()));hReady=true;draw()},bad),
+      d.onSnapshot(d.collection(F.db,'users',U.uid,'goals'),q=>{if(wait(q)&&!ready)return;clearTimeout(slow);const first=!ready;G={};q.docs.forEach(x=>G[x.id]=fixG(x.id,x.data()));ready=true;$('new').disabled=false;if(first){note('');hint()}draw()},bad)]})
+})().catch(e=>{console.error(e);note('Не удалось запустить приложение. Проверьте интернет и обновите страницу.')});
+}</script></body></html>
