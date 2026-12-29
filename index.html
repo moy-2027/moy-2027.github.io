@@ -243,7 +243,7 @@ function vPeople(g){const q=prog(g.steps),a=g.steps.filter(s=>val(s)<1),d=g.step
   <form id="pf" data-k="${esc(g.id)}"><input id="pn" autocomplete="off" maxlength="1000" aria-label="Имя человека" placeholder="Имя, или несколько через запятую"><button class="main">Добавить</button></form>
   <section class="wk">${a.map(s=>stepRow(g,s)).join('')}</section>${d.length?`<section class="wk"><h2>Готово</h2>${d.map(s=>stepRow(g,s)).join('')}</section>`:''}
   <div class="row" style="margin-top:26px"><button class="quiet" data-a="gedit" data-k="${esc(g.id)}">Изменить цель</button></div>`}
-view.onsubmit=e=>{e.preventDefault();const g=G[e.target.dataset.k],i=$('pn'),n=i.value.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);if(!g||!n.length)return;i.value='';
+view.onsubmit=e=>{if(e.target.id!='pf')return;e.preventDefault();const g=G[e.target.dataset.k],i=$('pn'),n=i.value.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);if(!g||!n.length)return;i.value='';
   change(g.id,()=>n.forEach(t=>g.steps.push({id:uid(),t:t.slice(0,240),m:g.from,w:0,d:false})));$('pn').focus()};
 function vGoal(g){if(g.lib)return vBooks(g);if(g.list)return vPeople(g);const q=prog(g.steps);
   const ms=MN.map((_,i)=>i+1).filter(m=>m>=g.from&&m<=g.to||g.steps.some(s=>s.m==m));
