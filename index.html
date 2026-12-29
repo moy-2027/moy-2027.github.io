@@ -76,7 +76,7 @@ main{max-width:660px;margin:auto;padding-bottom:calc(120px + env(safe-area-inset
 .cells{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:2px}.cells i{aspect-ratio:1;border-radius:3px;background:var(--soft)}.cells .o{background:var(--line)}.cells .t{outline:2px solid var(--ink);outline-offset:0}
 </style>
 <div id="top" hidden><button id="me" aria-label="Профиль" ><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="13" cy="9.5" r="4.5"/><path d="M4.5 22.5c1.2-4.6 4.5-6.5 8.5-6.5s7.3 1.9 8.5 6.5" stroke-linecap="round"/></svg></button></div>
-<nav id="tabs" hidden aria-label="Разделы"><b class="wideonly">Мой 2027</b><a href="#year" id="nY"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /> <path d="M15 5.764v15" /> <path d="M9 3.236v15" /></svg>Год</a><a href="#month" id="nM"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="M8 13h.01" /> <path d="M12 13h.01" /> <path d="M16 13h.01" /> <path d="M8 17h.01" /> <path d="M12 17h.01" /> <path d="M16 17h.01" /></svg>Месяц</a><a href="#day" id="nD"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></svg>День</a><button id="new" disabled aria-label="Новая цель"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="M12 5v14" /></svg><span class="wideonly">Новая цель</span></button></nav>
+<nav id="tabs" hidden aria-label="Разделы"><b class="wideonly">Мой 2027</b><a href="#year" id="nY"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /> <path d="M15 5.764v15" /> <path d="M9 3.236v15" /></svg>Год</a><a href="#month" id="nM"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="M8 13h.01" /> <path d="M12 13h.01" /> <path d="M16 13h.01" /> <path d="M8 17h.01" /> <path d="M12 17h.01" /> <path d="M16 17h.01" /></svg>Месяц</a><a href="#day" id="nD"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></svg>День</a><button id="new" disabled aria-label="Новая цель"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="M12 5v14" /></svg><span class="wideonly">Новая цель</span></button><button id="hide" class="wideonly"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" /> <path d="m16 15-3-3 3-3" /></svg>Скрыть меню</button></nav><button id="menu" aria-label="Показать меню" title="Показать меню"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" /> <path d="m14 9 3 3-3 3" /></svg></button>
 <main><p id="note" class="note" role="status" hidden></p><div id="view"><div style="padding:40px 22px"><h1>Мой 2027</h1><p class="mute" style="margin-top:8px">Загружаю…</p></div></div></main>
 
 <style>
@@ -88,14 +88,18 @@ input,textarea,select{width:100%;min-height:46px;border:1px solid var(--line);bo
 fieldset{border:0;padding:0;margin:0}legend{font-weight:700;font-size:15px;padding:0 0 5px}.wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .wd label{position:relative;display:grid;place-items:center;height:44px;border-radius:12px;background:var(--soft);cursor:pointer}.wd input{position:absolute;inset:0;opacity:0;min-height:0;height:100%;cursor:pointer}.wd label:has(:checked){background:var(--acc);color:var(--on)}.wd label:has(:focus-visible){outline:2px solid var(--s0);outline-offset:2px}
 #toast{position:fixed;z-index:6;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 32px);min-height:48px}#toast button{font-weight:800}
-.wideonly{display:none}
+.wideonly,#tabs .wideonly,#menu{display:none}
 @media(min-width:900px){
-.wideonly{display:block}
+.wideonly,#tabs .wideonly{display:block}
 body{padding-left:232px}main{max-width:1240px;margin:0 auto;padding-bottom:60px}
 #tabs{left:0;top:0;bottom:0;width:232px;transform:none;border-radius:0;box-shadow:none;border-right:1px solid var(--line);flex-direction:column;align-items:stretch;gap:4px;padding:30px 16px 24px}
 #tabs>b{font:400 24px/1.2 'Yeseva One','Nunito',serif;padding:0 14px 22px}
 #tabs a{display:flex;align-items:center;gap:12px;font-size:16px;padding:12px 14px;border-radius:14px}#tabs a:hover{background:var(--soft)}
 #tabs button{width:auto;height:48px;border-radius:16px;margin:18px 0 0;display:flex;align-items:center;justify-content:center;gap:10px}
+#tabs{touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .25s}#tabs a{-webkit-user-drag:none}body{transition:padding .25s}
+#tabs #hide{display:flex;margin-top:auto;background:none;color:var(--mute);justify-content:flex-start;padding:0 14px;font-weight:700;font-size:15px}#tabs #hide:hover{background:var(--soft)}
+.nomenu #tabs{transform:translateX(-101%);visibility:hidden;transition:transform .25s,visibility 0s .25s}.nomenu body{padding-left:0}.nomenu main{max-width:1760px;padding-left:36px}
+.nomenu #tabs:not([hidden])+#menu{display:grid;place-items:center;position:fixed;z-index:4;left:12px;top:30px;width:44px;padding:0;color:var(--mute)}.nomenu #menu:hover{background:var(--soft)}
 .hero{padding:34px 40px 0}.sheet{padding:28px 40px 0}
 .months{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.months a{padding:14px 14px 15px;font-size:16px}.months a:hover{box-shadow:inset 0 0 0 1px var(--mute)}
 .spheres{columns:3 270px;column-gap:28px;padding-top:34px}.sphere{padding-bottom:30px}.sph{margin-top:0;break-after:avoid}.sphere .goal{break-inside:avoid}.sphere:nth-child(n+2){break-inside:avoid}.goal{transition:transform .15s}.goal:hover{transform:translateY(-2px)}
@@ -108,6 +112,13 @@ body{padding-left:232px}main{max-width:1240px;margin:0 auto;padding-bottom:60px}
 #toast{left:calc(50% + 116px);bottom:28px}#note{left:264px}
 }
 @media(min-width:900px) and (max-width:1150px){.spheres{columns:2}.months{grid-template-columns:repeat(4,minmax(0,1fr))}.hero,.sheet{padding-left:28px;padding-right:28px}}
+@media(min-width:900px){
+.nomenu .year .hero{padding-top:24px}.nomenu .year .hero h1{font-size:38px}.nomenu .months{grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;margin-top:14px}.nomenu .months a{padding:9px 9px 10px;font-size:clamp(11.5px,1vw,15px);gap:4px;border-radius:12px}.nomenu .months small{font-size:12.5px}
+.nomenu .spheres{columns:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:22px 18px;padding-top:20px;align-items:start}.nomenu .sphere{padding:0}
+.nomenu .sph h2{font-size:18px;gap:8px;min-height:44px;line-height:1.2}.nomenu .cards{gap:8px;margin-top:6px}
+.nomenu .goal{grid-template-columns:34px minmax(0,1fr);gap:3px 10px;padding:10px;border-radius:16px}.nomenu .goal>span{width:34px;height:34px;border-radius:11px}.nomenu .goal .ic{width:19px;height:19px}.nomenu .goal>div:nth-of-type(1){font-size:14.5px;line-height:1.25;gap:8px}.nomenu .goal .bar{height:5px}.nomenu .goal small{display:none}
+}
+@media(min-width:1180px){.nomenu .spheres{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 <dialog id="gd" aria-labelledby="gh"><form id="gf"><h2 id="gh">Новая цель</h2>
 <label>Большая цель<input id="g-title" required maxlength="160" autocomplete="off" placeholder="Чего хочу достичь в 2027"></label>
@@ -187,7 +198,7 @@ function yearLine(){const d=new Date,a=new Date(Y,0,1),z=new Date(Y+1,0,1),day=8
   if(d<a){const n=Math.round((a-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/day);return'До начала года '+plural(n,'день','дня','дней')}
   return d>=z?'Год завершён':`Прошло ${Math.floor((d-a)/(z-a)*100)}% года`}
 function vYear(){const gs=goals(),st=all(),q=prog(st),card=g=>{const p=prog(g.steps),nx=g.steps.filter(s=>val(s)<1).sort((a,b)=>a.m-b.m||(a.w||5)-(b.w||5))[0];
-    return `<a class="goal" style="${hue(g)}" href="#g-${esc(g.id)}"><span>${icon(g.ic)}</span><div><span>${esc(g.title)}</span><span>${p.p}%</span></div>${bar(p.p)}<small>${g.lib&&nx?(nx.bk?'Читаю: '+esc(nx.t):'Выберите книгу из списка'):nx?'Дальше: '+esc(nx.t):p.n?'Все шаги выполнены':'Пока без шагов'}</small></a>`};
+    return `<a class="goal" title="${esc(nx?nx.t:g.title)}" style="${hue(g)}" href="#g-${esc(g.id)}"><span>${icon(g.ic)}</span><div><span>${esc(g.title)}</span><span>${p.p}%</span></div>${bar(p.p)}<small>${g.lib&&nx?(nx.bk?'Читаю: '+esc(nx.t):'Выберите книгу из списка'):nx?'Дальше: '+esc(nx.t):p.n?'Все шаги выполнены':'Пока без шагов'}</small></a>`};
   return `<div class="year"><section class="hero"><h1>2027</h1><p>${q.p}% пути, ${q.d} из ${plural(q.n,'шага','шагов','шагов')}. ${yearLine()}</p>${bar(q.p)}${months(st)}</section><section class="sheet spheres">${[...SP,['','Другие',2,'star']].map(([id,n,c,ic])=>{const a=gs.filter(g=>SP.some(x=>x[0]==g.sp)?g.sp==id:!id);if(!a.length)return'';const z=prog(a.flatMap(g=>g.steps));return `<section class="sphere"><div class="sph" style="--f:var(--f${c})"><h2>${icon(ic)}${n}</h2><span>${z.p}%</span></div><div class="cards">${a.map(card).join('')}</div></section>`}).join('')||`<div class="empty"><p>Напишите одну большую цель, и она разложится на месяцы и маленькие шаги.</p><button class="main" data-a="new">Добавить первую цель</button></div>`}</section></div>`}
 function stepRow(g,s,meta){const k=g.id+'|'+s.id,on=val(s)==1;
   return `<div class="step ${on?'dn':''}"><button class="ck" role="checkbox" aria-checked="${on}" aria-label="${esc(s.t)}" data-a="tick" data-k="${esc(k)}"><i></i></button><button class="tx" data-a="edit" data-k="e|${esc(k)}">${esc(s.t)}${meta||s.subs?.length?`<small>${esc([meta,s.subs?.length?s.subs.filter(x=>x.d).length+' из '+s.subs.length:''].filter(Boolean).join(' · '))}</small>`:''}</button>
@@ -257,6 +268,18 @@ view.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dat
   gedit:()=>openGoal(k),split:()=>split(k),
   move(){const m=+k;change(goals().filter(g=>g.steps.some(s=>s.m==m&&val(s)<1)).map(g=>g.id),()=>goals().forEach(g=>g.steps.forEach(s=>{if(s.m==m&&val(s)<1){s.m=m+1;s.w=0}})),'Шаги перенесены')}})[b.dataset.a]()};
 $('new').onclick=()=>openGoal();
+
+/* side menu: swipe left to hide, swipe right from the edge to bring back */
+const root=document.documentElement,menu=(on,keep=1)=>{root.classList.toggle('nomenu',!on);if(keep)try{localStorage.setItem('menu',on?1:0)}catch{}};
+try{if(localStorage.getItem('menu')==='0')menu(false,0)}catch{}
+$('hide').onclick=()=>{menu(false);$('menu').focus()};$('menu').onclick=()=>{menu(true);$('hide').focus()};
+{let x0=null,y0=0,swiped=0;const wide=()=>innerWidth>=900,off=()=>root.classList.contains('nomenu'),tabs=$('tabs');
+ addEventListener('pointerdown',e=>{swiped=0;x0=null;if(wide()&&!document.querySelector('dialog[open]')&&(off()?e.clientX<40:tabs.contains(e.target))){x0=e.clientX;y0=e.clientY}});
+ addEventListener('pointermove',e=>{if(x0==null||off())return;const d=Math.min(0,e.clientX-x0);if(d<-6){tabs.style.transition='none';tabs.style.transform=`translateX(${d}px)`}});
+ const end=e=>{if(x0==null)return;const d=e.clientX-x0,flat=Math.abs(d)>Math.abs(e.clientY-y0);x0=null;tabs.style.transition=tabs.style.transform='';if(e.type=='pointerup'&&flat&&(off()?d>45:d<-45)){swiped=1;menu(off())}};
+ addEventListener('pointerup',end);addEventListener('pointercancel',end);
+ addEventListener('click',e=>{if(swiped){swiped=0;e.preventDefault();e.stopPropagation()}},true);
+ let sum=0,wt;addEventListener('wheel',e=>{if(!wide()||Math.abs(e.deltaX)<=Math.abs(e.deltaY)||!(off()?e.clientX<90:tabs.contains(e.target)))return;e.preventDefault();sum+=e.deltaX;clearTimeout(wt);wt=setTimeout(()=>sum=0,200);if(off()?sum<-60:sum>60){menu(off());sum=-1e4}},{passive:false})}
 
 /* dialogs */
 const opts=a=>a.map((t,i)=>`<option value="${i+1}">${t}</option>`).join('');
