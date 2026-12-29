@@ -43,6 +43,9 @@ main{max-width:660px;margin:auto;padding-bottom:calc(120px + env(safe-area-inset
 .lr>.pr{grid-column:1}.lr>.mute{font-size:14px;text-align:right}.lr>.nx{display:none}
 .ppl{display:flex;align-items:center;gap:18px}.pct{position:relative;width:104px;height:104px;flex:none;display:grid;place-items:center}.pct svg{position:absolute;inset:0}.pct b{position:relative;font-size:25px;font-weight:800}#pf{display:flex;gap:8px;margin:22px 0 8px;max-width:560px}#pf input{flex:1;border-radius:22px;padding-inline:18px}
 .flow{max-width:600px}.flow section{display:grid;grid-template-columns:92px minmax(0,1fr);border-bottom:1px solid var(--line);padding:5px 0}.flow section:last-child{border:0}.flow h3{padding:9px 0;font-size:15px;line-height:1.45;color:var(--mute);font-weight:700}.flow .step{margin-left:0;grid-template-columns:38px minmax(0,1fr)}.flow .ck{width:38px;height:40px;min-height:0;padding:9px 8px}.flow .tx{min-height:40px;padding:9px 4px;font-weight:500;font-size:16px}.flow .ok h3{opacity:.55}
+.flow.nums section>div{display:flex;align-items:center;gap:4px 10px}.flow .zero{opacity:.55}.flow .sq{grid-template-columns:92px minmax(0,1fr) auto}
+.num{display:inline-flex;align-items:center;align-self:start}.num button{width:36px;height:40px;min-height:0;padding:0;color:var(--mute);font-size:19px;font-weight:600}.num button:hover{background:var(--soft)}.num input{width:46px;min-height:0;height:36px;padding:0;text-align:center;font-weight:700;border:0;border-radius:9px}.sq .num{opacity:.75}.sq .num input{width:30px;background:none}.sq .num button{width:28px}
+@media(max-width:600px){.flow .sq{grid-template-columns:76px minmax(0,1fr) auto}}
 .dones{display:grid;gap:22px}.dones h3 a{text-decoration:none;color:var(--f)}
 .months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:20px}.months a{display:grid;gap:7px;align-content:space-between;padding:11px 7px 12px;border-radius:16px;background:var(--soft);text-decoration:none;font-weight:700;font-size:clamp(13px,3.6vw,15px);line-height:1.2}.months small{color:var(--mute);font-size:13px;font-weight:600}.months .bar{height:4px}.months a[aria-current]{box-shadow:inset 0 0 0 2px var(--acc)}
 #top button{width:44px;padding:9px;border-radius:50%;background:var(--soft)}
@@ -126,6 +129,7 @@ body{padding-left:232px}main{max-width:1240px;margin:0 auto;padding-bottom:60px}
 <label>Подробности, если нужны<textarea id="g-why" maxlength="1200" placeholder="Почему это важно, с чего начинаю, сколько времени есть"></textarea></label>
 <div class="pair"><label>С месяца<select id="g-from"></select></label><label>По месяц<select id="g-to"></select></label></div>
 <label>Сфера жизни<select id="g-sp"></select></label>
+<div class="pair" id="g-num"><label>Число на год, если есть<input id="g-total" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="50"></label><label>Чего<input id="g-unit" maxlength="20" autocomplete="off" placeholder="дней"></label></div>
 <fieldset><legend>Значок</legend><div class="pick" id="g-ic"></div></fieldset>
 <div class="row"><button class="main" id="g-ai" value="ai">Разделить на шаги</button><button class="quiet" id="g-save" value="save">Создать без шагов</button><button type="button" data-close>Отмена</button></div>
 <button type="button" id="g-del" class="mute" style="justify-self:start;margin-left:-12px">Удалить цель</button></form></dialog>
@@ -173,7 +177,31 @@ let G={},H={},ready=false,hReady=false,undo,tT,ctx=null,F,U,stops=[];const sampl
 
 /* progress: a step with substeps counts by its substeps */
 const val=s=>s.subs?.length?s.subs.filter(x=>x.d).length/s.subs.length:s.d?1:0;
-const prog=a=>{const v=a.reduce((n,s)=>n+val(s),0);return{n:a.length,d:a.filter(s=>val(s)==1).length,p:a.length?Math.floor(v/a.length*100+1e-6):0}};
+const prog=a=>{if(a.length&&a.every(x=>x.n!=null)){const n=a.reduce((z,x)=>z+x.n,0),d=a.reduce((z,x)=>z+(x.d?x.n:0),0);return{n,d,p:n?Math.floor(d/n*100+1e-6):0}}const v=a.reduce((n,s)=>n+val(s),0);return{n:a.length,d:a.filter(s=>val(s)==1).length,p:a.length?Math.floor(v/a.length*100+1e-6):0}};
+/* numbers shared over the months: a month set by hand, done or past keeps its number, the rest is divided evenly */
+const range=g=>MN.map((_,i)=>i+1).filter(m=>m>=g.from&&m<=g.to);
+function plan(g,total,kept){const out={},free=[];let rem=total;for(const m of range(g)){const k=g.fix?.[m]??kept(m);if(k==null)free.push(m);else{out[m]=k;rem-=k}}
+  rem=Math.max(0,rem);free.forEach((m,i)=>out[m]=Math.floor(rem/free.length)+(i<rem%free.length?1:0));return out}
+const say_n=(n,u)=>/^д(ень|ня|ней)$/.test(u)?plural(n,'день','дня','дней'):(n+' '+(u||'')).trim();
+function spread(g){const by={};g.steps.forEach(x=>by[x.m]=x);const c=plan(g,g.auto.total,m=>by[m]?.d?by[m].n:m<now()?by[m]?.n||0:null);
+  g.steps=range(g).filter(m=>c[m]>0).map(m=>({id:'a'+m,w:0,d:false,...by[m],m,n:c[m],t:say_n(c[m],g.auto.unit)}))}
+/* a numbered list (surahs): items keep their order and flow into the months */
+function reflow(g){const S=g.steps.map((x,i)=>[x,i]).sort((a,b)=>a[0].m-b[0].m||a[1]-b[1]).map(x=>x[0]),of=m=>S.filter(x=>x.m==m),R=range(g);
+  const c=plan(g,S.length,m=>{const a=of(m);return m<now()||a.length&&a.every(x=>val(x)==1)?a.length:null}),q=S.filter(x=>val(x)<1),out=[];
+  R.forEach((m,k)=>{const d=of(m).filter(x=>val(x)==1),a=[...d,...q.splice(0,k==R.length-1?q.length:Math.max(0,c[m]-d.length))];a.forEach((x,i)=>{x.m=m;x.w=Math.min(4,Math.ceil((i+1)*4/a.length));out.push(x)})});
+  g.steps=[...out,...S.filter(x=>!out.includes(x))]}
+const share=g=>g.auto?spread(g):g.seq?reflow(g):0,cntM=(g,m)=>g.auto?g.steps.find(x=>x.m==m)?.n||0:g.steps.filter(x=>x.m==m).length;
+function setN(g,m,n){const tot=g.auto?g.auto.total:g.steps.length,others=range(g).filter(x=>x!=m).reduce((a,x)=>a+(g.fix?.[x]??(x<now()||g.steps.some(z=>z.m==x)&&g.steps.filter(z=>z.m==x).every(z=>val(z)==1)?cntM(g,x):0)),0);
+  const low=g.seq?g.steps.filter(x=>x.m==m&&val(x)==1).length:0,v=Math.max(low,Math.min(n,tot-others));
+  change(g.id,()=>{(g.fix??={})[m]=v;share(g)},v<n?`Больше не помещается: всего ${tot}`:`${MN[m-1]}: ${v}. Остальное разделено заново`)}
+const carry=(g,m)=>{(g.fix??={})[m]=g.auto?0:g.steps.filter(x=>x.m==m&&val(x)==1).length;share(g)};
+function up(g){if(g.auto||g.seq||g.list||g.lib)return g;const S=g.steps,mm=S.map(x=>x.t.trim().match(/^(\d+)(?:\s+([^\d(]+?))?\s*(?:\(.*\))?$/));
+  if(S.length>2&&mm.every(Boolean)&&new Set(S.map(x=>x.m)).size==S.length&&!S.some(x=>x.subs?.length)){
+    const ns=mm.map(x=>+x[1]),sum=ns.reduce((a,b)=>a+b,0),t=+(g.title.match(/\d+/)||[])[0],mode=[...ns].sort((a,b)=>ns.filter(x=>x==b).length-ns.filter(x=>x==a).length)[0];
+    g.auto={total:t>=sum/2&&t<=sum*2?t:sum,unit:(mm.find(x=>x[2])||[])[2]||''};g.fix={};S.forEach((x,i)=>{x.n=ns[i];if(ns[i]!=mode&&!x.t.includes('('))g.fix[x.m]=ns[i]});
+    const last=Math.max(...S.map(x=>x.m));range(g).forEach(m=>{if(m<last&&!S.some(x=>x.m==m))g.fix[m]=0});g.to=12;spread(g)}
+  else if(S.length>5&&S.every(x=>/^\d{1,3}\.\s/.test(x.t))){g.seq=true;g.fix={}}
+  return g}
 const goals=()=>Object.values(G).sort((a,b)=>(a.at||0)-(b.at||0));
 const all=()=>goals().flatMap(g=>g.steps.map(s=>({...s,g})));
 const ring=(p,m)=>`<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="var(--bg)" stroke="var(--line)" stroke-width="4"/>${p?`<circle cx="15" cy="15" r="12" fill="${p==100?col(m):'none'}" stroke="${col(m)}" stroke-width="4" pathLength="100" stroke-dasharray="${p} 100" transform="rotate(-90 15 15)"/>`:''}</svg>`;
@@ -238,10 +266,18 @@ function vPeople(g){const q=prog(g.steps),a=g.steps.filter(s=>val(s)<1),d=g.step
   <div class="row" style="margin-top:26px"><button class="quiet" data-a="gedit" data-k="${esc(g.id)}">Изменить цель</button></div>`}
 view.onsubmit=e=>{if(e.target.id!='pf')return;e.preventDefault();const g=G[e.target.dataset.k],i=$('pn'),n=i.value.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);if(!g||!n.length)return;i.value='';
   change(g.id,()=>n.forEach(t=>g.steps.push({id:uid(),t:t.slice(0,240),m:g.from,w:0,d:false})));$('pn').focus()};
-function vGoal(g){if(g.lib)return vBooks(g);if(g.list)return vPeople(g);const q=prog(g.steps);
+const num=(g,m)=>`<span class="num"><button data-a="nm" data-k="${esc(g.id)}|${m}|-1" aria-label="${MN[m-1]}: меньше">−</button><input data-k="n|${esc(g.id)}|${m}" inputmode="numeric" maxlength="6" value="${cntM(g,m)}" aria-label="${MN[m-1]}"><button data-a="nm" data-k="${esc(g.id)}|${m}|1" aria-label="${MN[m-1]}: больше">+</button></span>`;
+view.onchange=e=>{const k=e.target.dataset?.k;if(!k?.startsWith('n|'))return;const[,a,m]=k.split('|'),n=parseInt(e.target.value,10);keepV=false;if(G[a]&&n>=0)setN(G[a],+m,n);else draw()};
+const even=g=>Object.values(g.fix||{}).some(x=>x>0)?`<button class="quiet" data-a="even" data-k="${esc(g.id)}">Разделить поровну</button>`:'';
+function vAuto(g){const T=g.auto,d=g.steps.reduce((a,x)=>a+(x.d?x.n:0),0),sum=g.steps.reduce((a,x)=>a+x.n,0);
+  return `${hero(esc(g.title),Math.min(100,Math.floor(d/T.total*100)),`${d} из ${esc(say_n(T.total,T.unit))}`,curM())}${g.why?`<p class="mute" style="max-width:560px;white-space:pre-line;margin-bottom:14px">${esc(g.why)}</p>`:''}
+  <div class="flow nums">${range(g).map(m=>{const x=g.steps.find(z=>z.m==m),k=x?g.id+'|'+x.id:'';return `<section class="${x?.d?'ok':''} ${x?'':'zero'}"><h3>${MN[m-1]}</h3><div>${x?`<button class="ck" role="checkbox" aria-checked="${!!x.d}" aria-label="${MN[m-1]}: ${esc(x.t)}" data-a="tick" data-k="${esc(k)}"><i></i></button>`:'<span class="ck"></span>'}${num(g,m)}<span class="mute">${esc(say_n(cntM(g,m),T.unit).replace(/^\d+ ?/,''))}</span></div></section>`}).join('')}</div>
+  <p class="mute" style="margin-top:14px">${sum<T.total?'Не распределено: '+(T.total-sum):'Всего: '+esc(say_n(sum,T.unit))}</p>
+  <div class="row" style="margin-top:20px">${even(g)}<button class="quiet" data-a="gedit" data-k="${esc(g.id)}">Изменить цель</button></div>`}
+function vGoal(g){if(g.lib)return vBooks(g);if(g.list)return vPeople(g);if(g.auto)return vAuto(g);const q=prog(g.steps);
   return `${hero(esc(g.title),q.p,`${q.d} из ${plural(q.n,'шага','шагов','шагов')}`,curM())}${g.why?`<p class="mute" style="max-width:560px;white-space:pre-line;margin-bottom:14px">${esc(g.why)}</p>`:''}
-  <div class="flow">${MN.map((n,i)=>{const a=g.steps.filter(s=>s.m==i+1).sort((x,y)=>(x.w||5)-(y.w||5));return a.length?`<section class="${a.every(s=>val(s)==1)?'ok':''}"><h3>${n}</h3><div>${a.map(s=>stepRow(g,s)).join('')}</div></section>`:''}).join('')}</div>
-  <div class="row" style="margin-top:26px">${q.n?`<button class="quiet" data-a="add" data-k="${esc(g.id)}|${Math.max(g.from,Math.min(curM(),g.to))}">+ Шаг</button>`:''}<button class="${q.n?'quiet':'main'}" data-a="split" data-k="${esc(g.id)}">${q.n?'Предложить ещё шаги':'Разделить на шаги'}</button><button class="quiet" data-a="gedit" data-k="${esc(g.id)}">Изменить цель</button></div>`}
+  <div class="flow">${MN.map((n,i)=>{const a=g.steps.filter(s=>s.m==i+1).sort((x,y)=>g.seq?0:(x.w||5)-(y.w||5));return a.length||g.seq&&i+1>=g.from&&i+1<=g.to?`<section class="${a.length&&a.every(s=>val(s)==1)?'ok':''} ${g.seq?'sq':''}"><h3>${n}</h3><div>${a.map(s=>stepRow(g,s)).join('')}</div>${g.seq?num(g,i+1):''}</section>`:''}).join('')}</div>
+  <div class="row" style="margin-top:26px">${g.seq?even(g):''}${q.n?`<button class="quiet" data-a="add" data-k="${esc(g.id)}|${Math.max(g.from,Math.min(curM(),g.to))}">+ Шаг</button>`:''}<button class="${q.n?'quiet':'main'}" data-a="split" data-k="${esc(g.id)}">${q.n?'Предложить ещё шаги':'Разделить на шаги'}</button><button class="quiet" data-a="gedit" data-k="${esc(g.id)}">Изменить цель</button></div>`}
 
 /* daily tracker */
 const WD=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
@@ -261,12 +297,12 @@ function vDay(i){if(!hReady)return hero('День',null,'Загружаю при
   ${st.length?`<section class="wk"><h2>Шаги этой недели</h2>${st.map(s=>stepRow(s.g,s,s.g.title)).join('')}</section>`:''}
   </div><div>${habits().length?`<section class="wk"><h2>${MN[m-1]} по дням</h2>${habits().map(h=>{const ds=Array.from({length:len},(_,k)=>pre+String(k+1).padStart(2,'0')),n=ds.filter(x=>h.days[x]).length,z=ds.filter(x=>due(h,x)).length;
     return `<div class="hm"><p><b>${esc(h.t)}</b><span class="mute" style="flex:none">${n} из ${z}</span></p><div class="cells" role="img" aria-label="Выполнено ${n} из ${z}">${ds.map(x=>`<i class="${x==t?'t ':''}${x<=t&&due(h,x)?'o':''}"${h.days[x]?` style="background:${col(m)}"`:''}></i>`).join('')}</div></div>`}).join('')}</section>`:''}</div></div>`}
-let last='',popK='';
-function draw(){if(!ready)return;const h=location.hash.slice(1)||'year',foc=document.activeElement?.dataset?.k,pn=$('pn'),pv=pn?.value,pf=pn&&document.activeElement==pn;let m,g,i;
+let last='',popK='',keepV=true;
+function draw(){if(!ready)return;const h=location.hash.slice(1)||'year',foc=document.activeElement?.dataset?.k,pn=$('pn'),pv=pn?.value,pf=pn&&document.activeElement==pn,av=keepV&&document.activeElement?.matches?.('.num input')?document.activeElement.value:null;keepV=true;let m,g,i;
   if(h[0]=='g'&&h[1]=='-')g=G[h.slice(2)];else if(h=='month')m=curM();else if(/^m([1-9]|1[0-2])$/.test(h))m=+h.slice(1);else if(h=='day')i=today();else if(/^d-\d{4}-\d\d-\d\d$/.test(h))i=iso(at(h.slice(2)));
   view.innerHTML=g?vGoal(g):m?vMonth(m):i?vDay(i):vYear();
   $('nY').toggleAttribute('aria-current',!m&&!g&&!i);$('nM').toggleAttribute('aria-current',!!m);$('nD').toggleAttribute('aria-current',!!i);
-  if(foc){const e=[...view.querySelectorAll('[data-k]')].find(e=>e.dataset.k==foc);e?.focus({preventScroll:true})}
+  if(foc){const e=[...view.querySelectorAll('[data-k]')].find(e=>e.dataset.k==foc);e?.focus({preventScroll:true});if(e&&av!=null&&e.value!=av)e.value=av}
   if($('pn')&&last==h&&pn){$('pn').value=pv;if(pf)$('pn').focus({preventScroll:true})}
   if(popK){[...view.querySelectorAll('.ck')].find(e=>e.dataset.k==popK)?.classList.add('pop');popK=''}
   if(last!=h){if(!(i&&/^d/.test(last)))scrollTo(0,0);last=h}}
@@ -278,14 +314,16 @@ const find=k=>{const[a,b,c]=k.split('|'),g=G[a],s=g?.steps.find(x=>x.id==b),u=c&
 view.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.k;
   ({new:()=>openGoal(),go:()=>location.hash=k,
   tick(){const{g,s,u}=find(k);if(!s)return;if(g.lib&&!s.bk&&val(s)<1){location.hash='g-'+g.id;return say('Выберите книгу на этот месяц')}popK=k;change(g.id,()=>{if(u){u.d=!u.d;s.d=val(s)==1}else{s.d=val(s)<1;s.subs?.forEach(x=>x.d=s.d)}})},
-  edit(){const[,a,s,u]=k.split('|');if(G[a]?.lib&&!u){location.hash='g-'+a;return}openStep({gid:a,sid:s,uid:u})},
-  add(){const[a,m]=k.split('|');if(G[a]?.lib||G[a]?.list){location.hash='g-'+a;return}openStep({gid:a,m:+m})},
+  edit(){const[,a,s,u]=k.split('|');if((G[a]?.lib||G[a]?.auto)&&!u){location.hash='g-'+a;return}openStep({gid:a,sid:s,uid:u})},
+  add(){const[a,m]=k.split('|');if(G[a]?.lib||G[a]?.list||G[a]?.auto){location.hash='g-'+a;return}openStep({gid:a,m:+m})},
   ht(){const[a,d]=k.split('|'),h=H[a];popK=k;if(h&&d<=today()){const on=!h.days[d];on?h.days[d]=1:delete h.days[d];draw();F.d.setDoc(ref(a),{days:{[d]:on?1:F.d.deleteField()}},{merge:true}).catch(oops)}},
   book(){const[a,b]=k.split('|');openBook({gid:a,bid:b})},bnew:()=>openBook({gid:k}),read(){const[a,b]=k.split('|'),g=G[a],x=g?.lib.find(y=>y.id==b);if(x)doneBook(g,x)},
   vw(){vw=k.slice(2);try{localStorage.setItem('view',vw)}catch{}draw()},
+  nm(){const[a,m,d]=k.split('|'),g=G[a];if(g)setN(g,+m,Math.max(0,cntM(g,+m)+ +d))},
+  even(){const g=G[k];if(g)change(k,()=>{for(const m in g.fix)if(g.fix[m])delete g.fix[m];share(g)},'Разделено поровну')},
   hnew:()=>openHabit(),hedit:()=>openHabit(k.slice(2)),
   gedit:()=>openGoal(k),split:()=>split(k),
-  move(){const m=+k;change(goals().filter(g=>!g.list&&g.steps.some(s=>s.m==m&&val(s)<1)).map(g=>g.id),()=>goals().filter(g=>!g.list).forEach(g=>g.steps.forEach(s=>{if(s.m==m&&val(s)<1){s.m=m+1;s.w=0}})),'Шаги перенесены')}})[b.dataset.a]()};
+  move(){const m=+k;change(goals().filter(g=>!g.list&&g.steps.some(s=>s.m==m&&val(s)<1)).map(g=>g.id),()=>goals().filter(g=>!g.list&&g.steps.some(s=>s.m==m&&val(s)<1)).forEach(g=>g.auto||g.seq?carry(g,m):g.steps.forEach(s=>{if(s.m==m&&val(s)<1){s.m=m+1;s.w=0}})),'Шаги перенесены')}})[b.dataset.a]()};
 $('new').onclick=()=>openGoal();
 
 /* side menu: swipe left to hide, swipe right from the edge to bring back */
@@ -309,13 +347,13 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('di
 for(const d of['gd','sd','hd','bd','ad','md'])$(d).onclose=()=>ctx=null;
 $('g-sp').innerHTML=SP.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');
 $('g-ic').innerHTML=Object.keys(IC).map(k=>`<label><input type="radio" name="ic" value="${k}" aria-label="${k}">${icon(k)}</label>`).join('');
-function openGoal(id){const g=G[id];ctx={f:'g',id};const pk=$('g-ic').querySelector(`[value="${g&&IC[g.ic]?g.ic:'star'}"]`);pk.checked=true;$('g-sp').value=SP.some(x=>x[0]==g?.sp)?g.sp:'mind';$('gh').textContent=g?'Изменить цель':'Новая цель';
+function openGoal(id){const g=G[id];ctx={f:'g',id};const pk=$('g-ic').querySelector(`[value="${g&&IC[g.ic]?g.ic:'star'}"]`);pk.checked=true;$('g-num').hidden=!!g&&!g.auto&&(g.steps.length>0||!!g.lib||!!g.list);$('g-total').value=g?.auto?.total||'';$('g-unit').value=g?.auto?.unit||'';$('g-sp').value=SP.some(x=>x[0]==g?.sp)?g.sp:'mind';$('gh').textContent=g?'Изменить цель':'Новая цель';
   $('g-title').value=g?.title||'';$('g-why').value=g?.why||'';$('g-from').value=g?.from||curM();$('g-to').value=g?.to||12;
   $('g-ai').hidden=!!g||!sample;$('g-save').textContent=g?'Сохранить':'Создать без шагов';$('g-save').className=$('g-ai').hidden?'main':'quiet';$('g-del').hidden=!g;$('gd').showModal()}
 $('gf').onsubmit=e=>{e.preventDefault();const title=$('g-title').value.trim();if(!title)return;
   const a=+$('g-from').value,b=+$('g-to').value,v={title,sp:$('g-sp').value,ic:$('g-ic').querySelector(':checked')?.value||'star',why:$('g-why').value.trim(),from:Math.min(a,b),to:Math.max(a,b)},id=ctx.id||uid(),isNew=!ctx.id;
-  const ai=isNew&&sample&&e.submitter?.id!='g-save';$('gd').close();
-  change(id,()=>G[id]={...(G[id]||{id,at:Date.now(),steps:[],ms:{}}),...v});
+  const tot=$('g-num').hidden?0:Math.min(1e6,parseInt($('g-total').value,10)||0),unit=$('g-unit').value.trim();const ai=isNew&&!tot&&sample&&e.submitter?.id!='g-save';$('gd').close();
+  change(id,()=>{G[id]={...(G[id]||{id,at:Date.now(),steps:[],ms:{}}),...v};const h=G[id];if(tot>0){h.auto={total:tot,unit};h.fix??={}}share(h)});
   if(isNew)location.hash='g-'+id;if(ai)split(id)};
 $('g-del').onclick=()=>{const id=ctx.id;$('gd').close();location.hash='year';change(id,()=>delete G[id],'Цель удалена')};
 function openStep(c){ctx={f:'s',...c};const g=G[c.gid],s=g?.steps.find(x=>x.id==c.sid),u=c.uid&&s?.subs?.find(x=>x.id==c.uid);if(!g)return;
@@ -326,10 +364,10 @@ function openStep(c){ctx={f:'s',...c};const g=G[c.gid],s=g?.steps.find(x=>x.id==
 $('sf').onsubmit=e=>{e.preventDefault();const t=$('s-text').value.trim(),c=ctx,g=G[c.gid];if(!t||!g)return;
   const s=g.steps.find(x=>x.id==c.sid),m=+$('s-m').value,w=+$('s-w').value;
   if(c.sid&&!s)return $('sd').close();
-  change(g.id,()=>{if(c.sub){(s.subs??=[]).push({id:uid(),t,d:false});s.d=false}else if(c.uid){const u=s.subs?.find(x=>x.id==c.uid);if(u)u.t=t}else if(s)Object.assign(s,{t,m,w});else g.steps.push({id:uid(),t,m,w,d:false})});
+  change(g.id,()=>{if(c.sub){(s.subs??=[]).push({id:uid(),t,d:false});s.d=false}else if(c.uid){const u=s.subs?.find(x=>x.id==c.uid);if(u)u.t=t}else{const old=s?.m,x=s||{id:uid(),d:false};Object.assign(x,{t,m,w});if(g.seq&&old!=m){g.steps=[...g.steps.filter(z=>z!=x),x];(g.fix??={})[m]=g.steps.filter(z=>z.m==m).length;reflow(g)}else if(!s)g.steps.push(x)}});
   if(s&&!c.sub)$('sd').close();else{$('s-text').value='';$('s-text').focus();$('sh').textContent='Добавлено. Ещё один?'}};
 $('s-sub').onclick=()=>openStep({gid:ctx.gid,sid:ctx.sid,sub:true});
-$('s-del').onclick=()=>{const c=ctx,g=G[c.gid];$('sd').close();if(!g)return;change(g.id,()=>{const s=g.steps.find(x=>x.id==c.sid);if(c.uid&&s){s.subs=s.subs.filter(x=>x.id!=c.uid);if(s.subs.length)s.d=val(s)==1}else g.steps=g.steps.filter(x=>x.id!=c.sid)},'Удалено')};
+$('s-del').onclick=()=>{const c=ctx,g=G[c.gid];$('sd').close();if(!g)return;change(g.id,()=>{const s=g.steps.find(x=>x.id==c.sid);if(c.uid&&s){s.subs=s.subs.filter(x=>x.id!=c.uid);if(s.subs.length)s.d=val(s)==1}else{g.steps=g.steps.filter(x=>x.id!=c.sid);if(g.seq)reflow(g)}},'Удалено')};
 
 function openBook(c){const g=G[c.gid],b=g?.lib?.find(x=>x.id==c.bid);if(!g?.lib||c.bid&&!b)return;ctx={f:'b',...c};const s=b&&slot(g,b),d=s&&val(s)==1;
   $('bh').textContent=b?b.t:'Новая книга';$('b-st').hidden=$('b-act').hidden=$('b-del').hidden=!b;$('b-st').textContent=d?'Прочитана, '+MN[s.m-1].toLowerCase():s?'Читаю сейчас, '+MN[s.m-1].toLowerCase():'Ещё в списке';
@@ -372,8 +410,8 @@ $('s-ai').onclick=()=>{const{gid,sid}=ctx,g=G[gid],s=g?.steps.find(x=>x.id==sid)
 /* start */
 const note=t=>{$('note').hidden=!t;$('note').textContent=t||''};
 const mon=(v,d)=>Math.min(12,Math.max(1,Math.round(+v)||d)),okId=i=>/^[\w-]{1,60}$/.test(i),str=(v,n)=>String(v??'').slice(0,n);
-const fixS=s=>({id:okId(s?.id)?s.id:uid(),t:str(s?.t,240),m:mon(s?.m,1),w:[1,2,3,4].includes(+s?.w)?+s.w:0,d:!!s?.d,...(okId(s?.bk||'')?{bk:s.bk}:{}),...(Array.isArray(s?.subs)&&s.subs.length?{subs:s.subs.map(u=>({id:okId(u?.id)?u.id:uid(),t:str(u?.t,240),d:!!u?.d}))}:{})});
-const fixG=(id,d)=>({id,at:+d.at||0,title:str(d.title,160),ic:Object.hasOwn(IC,d.ic)?d.ic:'star',...(SP.some(x=>x[0]==d.sp)?{sp:d.sp}:{}),...(d.list?{list:true}:{}),why:str(d.why,1200),from:mon(d.from,1),to:mon(d.to,12),ms:Object.fromEntries(Object.entries(d.ms||{}).filter(([k])=>/^([1-9]|1[0-2])$/.test(k)).map(([k,v])=>[k,str(v,120)])),steps:(Array.isArray(d.steps)?d.steps:[]).map(fixS),...(Array.isArray(d.lib)?{lib:d.lib.filter(b=>okId(b?.id)&&b.t).map(b=>({id:b.id,t:str(b.t,160),u:link(str(b.u,400))}))}:{})});
+const fixS=s=>({id:okId(s?.id)?s.id:uid(),t:str(s?.t,240),m:mon(s?.m,1),w:[1,2,3,4].includes(+s?.w)?+s.w:0,d:!!s?.d,...(Number.isInteger(s?.n)&&s.n>=0?{n:s.n}:{}),...(okId(s?.bk||'')?{bk:s.bk}:{}),...(Array.isArray(s?.subs)&&s.subs.length?{subs:s.subs.map(u=>({id:okId(u?.id)?u.id:uid(),t:str(u?.t,240),d:!!u?.d}))}:{})});
+const fixG=(id,d)=>({id,at:+d.at||0,title:str(d.title,160),ic:Object.hasOwn(IC,d.ic)?d.ic:'star',...(SP.some(x=>x[0]==d.sp)?{sp:d.sp}:{}),...(d.list?{list:true}:{}),...(d.seq?{seq:true}:{}),...(+d.auto?.total>0?{auto:{total:Math.min(1e6,Math.round(+d.auto.total)),unit:str(d.auto.unit,20)}}:{}),fix:Object.fromEntries(Object.entries(d.fix||{}).filter(([k,v])=>/^([1-9]|1[0-2])$/.test(k)&&Number.isInteger(v)&&v>=0)),why:str(d.why,1200),from:mon(d.from,1),to:mon(d.to,12),ms:Object.fromEntries(Object.entries(d.ms||{}).filter(([k])=>/^([1-9]|1[0-2])$/.test(k)).map(([k,v])=>[k,str(v,120)])),steps:(Array.isArray(d.steps)?d.steps:[]).map(fixS),...(Array.isArray(d.lib)?{lib:d.lib.filter(b=>okId(b?.id)&&b.t).map(b=>({id:b.id,t:str(b.t,160),u:link(str(b.u,400))}))}:{})});
 const isDay=x=>/^\d{4}-\d\d-\d\d$/.test(x);
 const fixH=(id,d)=>{const wd=(Array.isArray(d.wd)?d.wd:[]).filter(x=>Number.isInteger(x)&&x>=0&&x<7);return{id,at:+d.at||0,t:str(d.t,120),from:isDay(d.from)?d.from:today(),wd:wd.length?wd:[0,1,2,3,4,5,6],days:Object.fromEntries(Object.keys(d.days||{}).filter(k=>isDay(k)&&d.days[k]).map(k=>[k,1]))}};
 let mode='in';
@@ -413,6 +451,6 @@ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch((
     const slow=setTimeout(()=>note('Не удаётся загрузить цели. Проверьте интернет.'),10000),bad=e=>{console.error(e);clearTimeout(slow);note('Нет связи с сохранёнными данными. Обновите страницу.')};
     const wait=q=>q.empty&&q.metadata.fromCache&&navigator.onLine;
     stops=[d.onSnapshot(d.collection(F.db,'users',U.uid,'habits'),q=>{if(wait(q)&&!hReady)return;H={};q.docs.forEach(x=>H[x.id]=fixH(x.id,x.data()));hReady=true;draw()},bad),
-      d.onSnapshot(d.collection(F.db,'users',U.uid,'goals'),q=>{if(wait(q)&&!ready)return;clearTimeout(slow);const first=!ready;G={};q.docs.forEach(x=>G[x.id]=fixG(x.id,x.data()));ready=true;$('new').disabled=false;if(first){note('');hint()}draw()},bad)]})
+      d.onSnapshot(d.collection(F.db,'users',U.uid,'goals'),q=>{if(wait(q)&&!ready)return;clearTimeout(slow);const first=!ready;G={};q.docs.forEach(x=>G[x.id]=up(fixG(x.id,x.data())));ready=true;$('new').disabled=false;if(first){note('');hint()}draw()},bad)]})
 })().catch(e=>{console.error(e);note('Не удалось запустить приложение. Проверьте интернет и обновите страницу.')});
 }</script></body></html>
