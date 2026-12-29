@@ -40,6 +40,7 @@ main{max-width:660px;margin:auto;padding-bottom:calc(120px + env(safe-area-inset
 .lr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);text-decoration:none;font-size:15px;line-height:1.35}.lh{display:none}.lr b{display:flex;align-items:center;gap:10px;font-weight:700;overflow-wrap:anywhere}.lr b .ic{width:20px;height:20px;flex:none;color:var(--f)}
 .tag{justify-self:start;background:var(--c);color:var(--f);border-radius:7px;padding:2px 8px;font-weight:700;font-size:13px;line-height:1.5}.pr{display:flex;align-items:center;gap:10px}.pr .bar{flex:1;height:6px}.pr .bar i{background:var(--f)}.pr>i{font-style:normal;font-weight:700;font-size:14px;min-width:38px;text-align:right}
 .lr>.pr{grid-column:1}.lr>.mute{font-size:14px;text-align:right}.lr>.nx{display:none}
+.ppl{display:flex;align-items:center;gap:18px}.pct{position:relative;width:104px;height:104px;flex:none;display:grid;place-items:center}.pct svg{position:absolute;inset:0}.pct b{position:relative;font-size:25px;font-weight:800}#pf{display:flex;gap:8px;margin:22px 0 8px;max-width:560px}#pf input{flex:1;border-radius:22px;padding-inline:18px}
 .dones{display:grid;gap:22px}.dones h3 a{text-decoration:none;color:var(--f)}
 .months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:20px}.months a{display:grid;gap:7px;align-content:space-between;padding:11px 7px 12px;border-radius:16px;background:var(--soft);text-decoration:none;font-weight:700;font-size:clamp(13px,3.6vw,15px);line-height:1.2}.months small{color:var(--mute);font-size:13px;font-weight:600}.months .bar{height:4px}.months a[aria-current]{box-shadow:inset 0 0 0 2px var(--acc)}
 #top button{width:44px;padding:9px;border-radius:50%;background:var(--soft)}
@@ -200,7 +201,7 @@ const IC={"heart-pulse": "<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0
 const icon=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||IC.star}</svg>`;
 const SP=[['spirit','Духовные',0,'moon-star'],['body','Физические',4,'heart-pulse'],['mind','Учёба и саморазвитие',2,'book-open'],['social','Социальные',3,'users'],['work','Дела и финансы',5,'briefcase']],hue=g=>{const c=SP.find(x=>x[0]==g.sp)?.[2]??2;return`--c:var(--c${c});--f:var(--f${c})`};
 const hero=(t,p,sub,m,extra='')=>`<section class="hero"><h1>${t}</h1><p>${sub}</p>${p==null?'':bar(p)}${extra?`<div class="row" style="margin-top:14px">${extra}</div>`:''}</section><div class="sheet">`;
-const months=st=>`<nav class="months" aria-label="Месяцы">${MN.map((n,i)=>{const q=prog(st.filter(s=>s.m==i+1));return `<a href="#m${i+1}" ${i+1==now()?'aria-current="date"':''} aria-label="${n}: ${q.d} из ${q.n}">${n}<small>${q.n?q.d+' из '+q.n:'пусто'}</small>${bar(q.p)}</a>`}).join('')}</nav>`;
+const months=st=>`<nav class="months" aria-label="Месяцы">${MN.map((n,i)=>{const q=prog(st.filter(s=>s.m==i+1&&!s.g.list));return `<a href="#m${i+1}" ${i+1==now()?'aria-current="date"':''} aria-label="${n}: ${q.d} из ${q.n}">${n}<small>${q.n?q.d+' из '+q.n:'пусто'}</small>${bar(q.p)}</a>`}).join('')}</nav>`;
 function yearLine(){const d=new Date,a=new Date(Y,0,1),z=new Date(Y+1,0,1),day=864e5;
   if(d<a){const n=Math.round((a-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/day);return'До начала года '+plural(n,'день','дня','дней')}
   return d>=z?'Год завершён':`Прошло ${Math.floor((d-a)/(z-a)*100)}% года`}
@@ -212,14 +213,14 @@ const bySph=gs=>[...gs].sort((a,b)=>(SP.findIndex(x=>x[0]==a.sp)+6)%6-(SP.findIn
 const row=g=>{const p=prog(g.steps),n=nextStep(g);return `<a class="lr" href="#g-${esc(g.id)}" style="${hue(g)}"><b>${icon(g.ic)}<span>${esc(g.title)}</span></b>${tag(g)}<span class="pr">${bar(p.p)}<i>${p.p}%</i></span><span class="mute">${p.d} из ${p.n}</span><span class="mute nx">${n?esc(g.lib&&!n.bk?'Выбрать книгу':n.t):p.n?'Всё сделано':'Пока без шагов'}</span></a>`};
 const vList=gs=>`<div class="list"><div class="lr lh" aria-hidden="true"><span>Цель</span><span>Сфера</span><span>Прогресс</span><span>Шаги</span><span class="nx">Дальше</span></div>${bySph(gs).map(row).join('')}</div>`;
 function vDone(gs){const full=gs.filter(g=>g.steps.length&&prog(g.steps).p==100),part=bySph(gs).map(g=>[g,g.steps.filter(s=>val(s)==1)]).filter(x=>x[1].length),n=part.reduce((a,x)=>a+x[1].length,0);
-  return n?`${full.length?`<h2 style="margin:18px 0 6px">Цели выполнены: ${full.length}</h2><div class="list">${bySph(full).map(row).join('')}</div>`:''}<h2 style="margin:22px 0 14px">Сделано: ${plural(n,'шаг','шага','шагов')}</h2><div class="dones">${part.map(([g,a])=>`<section style="${hue(g)}"><h3><a href="#g-${esc(g.id)}">${esc(g.title)}</a></h3>${a.sort((x,y)=>x.m-y.m).map(s=>stepRow(g,s,MN[s.m-1])).join('')}</section>`).join('')}</div>`:'<div class="empty"><p>Здесь появятся сделанные шаги и цели. Отметьте первый шаг, и он окажется тут.</p></div>'}
+  return n?`${full.length?`<h2 style="margin:18px 0 6px">Цели выполнены: ${full.length}</h2><div class="list">${bySph(full).map(row).join('')}</div>`:''}<h2 style="margin:22px 0 14px">Сделано: ${plural(n,'шаг','шага','шагов')}</h2><div class="dones">${part.map(([g,a])=>`<section style="${hue(g)}"><h3><a href="#g-${esc(g.id)}">${esc(g.title)}</a></h3>${a.sort((x,y)=>x.m-y.m).map(s=>stepRow(g,s,g.list?'':MN[s.m-1])).join('')}</section>`).join('')}</div>`:'<div class="empty"><p>Здесь появятся сделанные шаги и цели. Отметьте первый шаг, и он окажется тут.</p></div>'}
 function vYear(){const gs=goals(),st=all(),q=prog(st),card=g=>{const p=prog(g.steps),nx=g.steps.filter(s=>val(s)<1).sort((a,b)=>a.m-b.m||(a.w||5)-(b.w||5))[0];
     return `<a class="goal" title="${esc(nx?nx.t:g.title)}" style="${hue(g)}" href="#g-${esc(g.id)}"><span>${icon(g.ic)}</span><div><span>${esc(g.title)}</span><span>${p.p}%</span></div>${bar(p.p)}<small>${g.lib&&nx?(nx.bk?'Читаю: '+esc(nx.t):'Выберите книгу из списка'):nx?'Дальше: '+esc(nx.t):p.n?'Все шаги выполнены':'Пока без шагов'}</small></a>`};
   return `<div class="year"><section class="hero"><h1>2027</h1><p>${q.p}% пути, ${q.d} из ${plural(q.n,'шага','шагов','шагов')}. ${yearLine()}</p>${bar(q.p)}${months(st)}</section><section class="sheet">${gs.length?tabs()+(vw=='list'?vList(gs):vw=='done'?vDone(gs):`<div class="spheres">${[...SP,['','Другие',2,'star']].map(([id,n,c,ic])=>{const a=gs.filter(g=>SP.some(x=>x[0]==g.sp)?g.sp==id:!id);if(!a.length)return'';const z=prog(a.flatMap(g=>g.steps));return `<section class="sphere"><div class="sph" style="--f:var(--f${c})"><h2>${icon(ic)}${n}</h2><span>${z.p}%</span></div><div class="cards">${a.map(card).join('')}</div></section>`}).join('')}</div>`):`<div class="empty"><p>Напишите одну большую цель, и она разложится на месяцы и маленькие шаги.</p><button class="main" data-a="new">Добавить первую цель</button></div>`}</section></div>`}
 function stepRow(g,s,meta){const k=g.id+'|'+s.id,on=val(s)==1;
   return `<div class="step ${on?'dn':''}"><button class="ck" role="checkbox" aria-checked="${on}" aria-label="${esc(s.t)}" data-a="tick" data-k="${esc(k)}"><i></i></button><button class="tx" data-a="edit" data-k="e|${esc(k)}">${esc(s.t)}${meta||s.subs?.length?`<small>${esc([meta,s.subs?.length?s.subs.filter(x=>x.d).length+' из '+s.subs.length:''].filter(Boolean).join(' · '))}</small>`:''}</button>
   ${(s.subs||[]).map(u=>`<div class="step sub ${u.d?'dn':''}"><button class="ck" role="checkbox" aria-checked="${!!u.d}" aria-label="${esc(u.t)}" data-a="tick" data-k="${esc(k+'|'+u.id)}"><i></i></button><button class="tx" data-a="edit" data-k="e|${esc(k+'|'+u.id)}">${esc(u.t)}</button></div>`).join('')}</div>`}
-function vMonth(m){const st=all().filter(s=>s.m==m),q=prog(st),left=st.filter(s=>val(s)<1);
+function vMonth(m){const st=all().filter(s=>s.m==m&&!s.g.list),q=prog(st),left=st.filter(s=>val(s)<1);
   return `${hero(MN[m-1],q.p,`${q.p}%, ${q.d} из ${plural(q.n,'шага','шагов','шагов')}`,m,`<button class="quiet" data-a="go" data-k="m${m-1}" aria-label="Предыдущий месяц" ${m<2?'disabled':''}>←</button><button class="quiet" data-a="go" data-k="m${m+1}" aria-label="Следующий месяц" ${m>11?'disabled':''}>→</button>`)}
   ${now()>m&&m<12&&left.length?`<div class="note row" style="justify-content:space-between"><span>${plural(left.length,'шаг остался','шага остались','шагов остались')} с этого месяца</span><button class="main" data-a="move" data-k="${m}">Перенести в ${MN[m].toLowerCase()}</button></div>`:''}
   ${(x=>x&&`<div class="weeks">${x}</div>`)([1,2,3,4,0].map(w=>{const a=st.filter(s=>(s.w||0)==w);return a.length?`<section class="wk"><h2>${weekName(m,w)}</h2>${a.map(s=>stepRow(s.g,s,s.g.title)).join('')}</section>`:''}).join(''))||`<div class="empty" style="margin-top:26px"><p>На этот месяц шагов пока нет.</p>${goals().length?'':'<button class="main" data-a="new">Добавить цель</button>'}</div>`}
@@ -236,7 +237,15 @@ const SLOT='Выбрать и прочитать книгу';
 function readBook(g,b){change(g.id,()=>{const f=g.steps.filter(s=>!s.bk&&val(s)<1).sort((x,y)=>x.m-y.m)[0]||(g.steps.push({id:uid(),t:SLOT,m:curM(),w:0,d:false}),g.steps.at(-1));f.bk=b.id;f.t=b.t},'Приятного чтения!');scrollTo(0,0)}
 const doneBook=(g,b)=>change(g.id,()=>{const s=slot(g,b);s.d=true;s.subs?.forEach(x=>x.d=true)},'Прочитано! Можно выбрать следующую');
 const backBook=(g,b)=>change(g.id,()=>{const s=slot(g,b);if(s){delete s.bk;s.d=false;delete s.subs;s.t=SLOT}},'Книга снова в списке');
-function vGoal(g){if(g.lib)return vBooks(g);const q=prog(g.steps);
+/* a goal that is a plain list of people: one circle each, no months */
+function vPeople(g){const q=prog(g.steps),a=g.steps.filter(s=>val(s)<1),d=g.steps.filter(s=>val(s)==1);
+  return `${hero(esc(g.title),null,g.why?esc(g.why):'',curM())}<div class="ppl"><div class="pct" style="${hue(g)}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke-width="10" style="stroke:var(--c)"/>${q.p?`<circle cx="50" cy="50" r="43" fill="none" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="${q.p} 100" transform="rotate(-90 50 50)" style="stroke:var(--f)"/>`:''}</svg><b>${q.p}%</b></div><div><h2>${q.d} из ${plural(q.n,'человека','человек','человек')}</h2><p class="mute">${!q.n?'Добавьте первое имя':a.length?'Осталось: '+a.length:'Со всеми поговорили'}</p></div></div>
+  <form id="pf" data-k="${esc(g.id)}"><input id="pn" autocomplete="off" maxlength="1000" aria-label="Имя человека" placeholder="Имя, или несколько через запятую"><button class="main">Добавить</button></form>
+  <section class="wk">${a.map(s=>stepRow(g,s)).join('')}</section>${d.length?`<section class="wk"><h2>Готово</h2>${d.map(s=>stepRow(g,s)).join('')}</section>`:''}
+  <div class="row" style="margin-top:26px"><button class="quiet" data-a="gedit" data-k="${esc(g.id)}">Изменить цель</button></div>`}
+view.onsubmit=e=>{e.preventDefault();const g=G[e.target.dataset.k],i=$('pn'),n=i.value.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);if(!g||!n.length)return;i.value='';
+  change(g.id,()=>n.forEach(t=>g.steps.push({id:uid(),t:t.slice(0,240),m:g.from,w:0,d:false})));$('pn').focus()};
+function vGoal(g){if(g.lib)return vBooks(g);if(g.list)return vPeople(g);const q=prog(g.steps);
   const ms=MN.map((_,i)=>i+1).filter(m=>m>=g.from&&m<=g.to||g.steps.some(s=>s.m==m));
   return `${hero(esc(g.title),q.p,`${q.p}%, ${q.d} из ${plural(q.n,'шага','шагов','шагов')}`,curM())}${g.why?`<p class="mute" style="max-width:640px;white-space:pre-line">${esc(g.why)}</p>`:''}
   <div class="row" style="margin-top:16px"><button class="${q.n?'quiet':'main'}" data-a="split" data-k="${esc(g.id)}">${q.n?'Предложить ещё шаги':'Разделить на шаги'}</button><button class="quiet" data-a="gedit" data-k="${esc(g.id)}">Изменить цель</button></div>
@@ -261,11 +270,12 @@ function vDay(i){if(!hReady)return hero('День',null,'Загружаю при
   </div><div>${habits().length?`<section class="wk"><h2>${MN[m-1]} по дням</h2>${habits().map(h=>{const ds=Array.from({length:len},(_,k)=>pre+String(k+1).padStart(2,'0')),n=ds.filter(x=>h.days[x]).length,z=ds.filter(x=>due(h,x)).length;
     return `<div class="hm"><p><b>${esc(h.t)}</b><span class="mute" style="flex:none">${n} из ${z}</span></p><div class="cells" role="img" aria-label="Выполнено ${n} из ${z}">${ds.map(x=>`<i class="${x==t?'t ':''}${x<=t&&due(h,x)?'o':''}"${h.days[x]?` style="background:${col(m)}"`:''}></i>`).join('')}</div></div>`}).join('')}</section>`:''}</div></div>`}
 let last='',popK='';
-function draw(){if(!ready)return;const h=location.hash.slice(1)||'year',foc=document.activeElement?.dataset?.k;let m,g,i;
+function draw(){if(!ready)return;const h=location.hash.slice(1)||'year',foc=document.activeElement?.dataset?.k,pn=$('pn'),pv=pn?.value,pf=pn&&document.activeElement==pn;let m,g,i;
   if(h[0]=='g'&&h[1]=='-')g=G[h.slice(2)];else if(h=='month')m=curM();else if(/^m([1-9]|1[0-2])$/.test(h))m=+h.slice(1);else if(h=='day')i=today();else if(/^d-\d{4}-\d\d-\d\d$/.test(h))i=iso(at(h.slice(2)));
   view.innerHTML=g?vGoal(g):m?vMonth(m):i?vDay(i):vYear();
   $('nY').toggleAttribute('aria-current',!m&&!g&&!i);$('nM').toggleAttribute('aria-current',!!m);$('nD').toggleAttribute('aria-current',!!i);
   if(foc){const e=[...view.querySelectorAll('[data-k]')].find(e=>e.dataset.k==foc);e?.focus({preventScroll:true})}
+  if($('pn')&&last==h&&pn){$('pn').value=pv;if(pf)$('pn').focus({preventScroll:true})}
   if(popK){[...view.querySelectorAll('.ck')].find(e=>e.dataset.k==popK)?.classList.add('pop');popK=''}
   if(last!=h){if(!(i&&/^d/.test(last)))scrollTo(0,0);last=h}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
@@ -277,13 +287,13 @@ view.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dat
   ({new:()=>openGoal(),go:()=>location.hash=k,
   tick(){const{g,s,u}=find(k);if(!s)return;if(g.lib&&!s.bk&&val(s)<1){location.hash='g-'+g.id;return say('Выберите книгу на этот месяц')}popK=k;change(g.id,()=>{if(u){u.d=!u.d;s.d=val(s)==1}else{s.d=val(s)<1;s.subs?.forEach(x=>x.d=s.d)}})},
   edit(){const[,a,s,u]=k.split('|');if(G[a]?.lib&&!u){location.hash='g-'+a;return}openStep({gid:a,sid:s,uid:u})},
-  add(){const[a,m]=k.split('|');if(G[a]?.lib){location.hash='g-'+a;return}openStep({gid:a,m:+m})},
+  add(){const[a,m]=k.split('|');if(G[a]?.lib||G[a]?.list){location.hash='g-'+a;return}openStep({gid:a,m:+m})},
   ht(){const[a,d]=k.split('|'),h=H[a];popK=k;if(h&&d<=today()){const on=!h.days[d];on?h.days[d]=1:delete h.days[d];draw();F.d.setDoc(ref(a),{days:{[d]:on?1:F.d.deleteField()}},{merge:true}).catch(oops)}},
   book(){const[a,b]=k.split('|');openBook({gid:a,bid:b})},bnew:()=>openBook({gid:k}),read(){const[a,b]=k.split('|'),g=G[a],x=g?.lib.find(y=>y.id==b);if(x)doneBook(g,x)},
   vw(){vw=k.slice(2);try{localStorage.setItem('view',vw)}catch{}draw()},
   hnew:()=>openHabit(),hedit:()=>openHabit(k.slice(2)),
   gedit:()=>openGoal(k),split:()=>split(k),
-  move(){const m=+k;change(goals().filter(g=>g.steps.some(s=>s.m==m&&val(s)<1)).map(g=>g.id),()=>goals().forEach(g=>g.steps.forEach(s=>{if(s.m==m&&val(s)<1){s.m=m+1;s.w=0}})),'Шаги перенесены')}})[b.dataset.a]()};
+  move(){const m=+k;change(goals().filter(g=>!g.list&&g.steps.some(s=>s.m==m&&val(s)<1)).map(g=>g.id),()=>goals().filter(g=>!g.list).forEach(g=>g.steps.forEach(s=>{if(s.m==m&&val(s)<1){s.m=m+1;s.w=0}})),'Шаги перенесены')}})[b.dataset.a]()};
 $('new').onclick=()=>openGoal();
 
 /* side menu: swipe left to hide, swipe right from the edge to bring back */
@@ -317,9 +327,9 @@ $('gf').onsubmit=e=>{e.preventDefault();const title=$('g-title').value.trim();if
   if(isNew)location.hash='g-'+id;if(ai)split(id)};
 $('g-del').onclick=()=>{const id=ctx.id;$('gd').close();location.hash='year';change(id,()=>delete G[id],'Цель удалена')};
 function openStep(c){ctx={f:'s',...c};const g=G[c.gid],s=g?.steps.find(x=>x.id==c.sid),u=c.uid&&s?.subs?.find(x=>x.id==c.uid);if(!g)return;
-  $('sh').textContent=c.sub?'Новый подшаг':u?'Подшаг':s?'Шаг':'Новый шаг';$('s-text').value=c.sub?'':u?u.t:s?.t||'';$('s-when').hidden=!!(u||c.sub);
+  $('sh').textContent=c.sub?'Новый подшаг':u?'Подшаг':s?'Шаг':'Новый шаг';$('s-text').value=c.sub?'':u?u.t:s?.t||'';$('s-when').hidden=!!(u||c.sub||g.list);$('s-text').previousSibling.textContent=g.list?'Имя':'Что сделать';if(g.list&&s)$('sh').textContent='Человек';
   $('s-m').value=s?.m||c.m||curM();weeks();$('s-w').value=s?.w||0;
-  $('s-more').hidden=!s||c.sub;$('s-ai').hidden=!!u||!sample;$('s-sub').hidden=!!u;$('s-save').textContent=s&&!c.sub?'Сохранить':'Добавить';
+  $('s-more').hidden=!s||c.sub;$('s-ai').hidden=!!u||!sample||!!g.list;$('s-sub').hidden=!!u||!!g.list;$('s-save').textContent=s&&!c.sub?'Сохранить':'Добавить';
   if(!$('sd').open)$('sd').showModal();$('s-text').focus()}
 $('sf').onsubmit=e=>{e.preventDefault();const t=$('s-text').value.trim(),c=ctx,g=G[c.gid];if(!t||!g)return;
   const s=g.steps.find(x=>x.id==c.sid),m=+$('s-m').value,w=+$('s-w').value;
@@ -371,7 +381,7 @@ $('s-ai').onclick=()=>{const{gid,sid}=ctx,g=G[gid],s=g?.steps.find(x=>x.id==sid)
 const note=t=>{$('note').hidden=!t;$('note').textContent=t||''};
 const mon=(v,d)=>Math.min(12,Math.max(1,Math.round(+v)||d)),okId=i=>/^[\w-]{1,60}$/.test(i),str=(v,n)=>String(v??'').slice(0,n);
 const fixS=s=>({id:okId(s?.id)?s.id:uid(),t:str(s?.t,240),m:mon(s?.m,1),w:[1,2,3,4].includes(+s?.w)?+s.w:0,d:!!s?.d,...(okId(s?.bk||'')?{bk:s.bk}:{}),...(Array.isArray(s?.subs)&&s.subs.length?{subs:s.subs.map(u=>({id:okId(u?.id)?u.id:uid(),t:str(u?.t,240),d:!!u?.d}))}:{})});
-const fixG=(id,d)=>({id,at:+d.at||0,title:str(d.title,160),ic:Object.hasOwn(IC,d.ic)?d.ic:'star',...(SP.some(x=>x[0]==d.sp)?{sp:d.sp}:{}),why:str(d.why,1200),from:mon(d.from,1),to:mon(d.to,12),ms:Object.fromEntries(Object.entries(d.ms||{}).filter(([k])=>/^([1-9]|1[0-2])$/.test(k)).map(([k,v])=>[k,str(v,120)])),steps:(Array.isArray(d.steps)?d.steps:[]).map(fixS),...(Array.isArray(d.lib)?{lib:d.lib.filter(b=>okId(b?.id)&&b.t).map(b=>({id:b.id,t:str(b.t,160),u:link(str(b.u,400))}))}:{})});
+const fixG=(id,d)=>({id,at:+d.at||0,title:str(d.title,160),ic:Object.hasOwn(IC,d.ic)?d.ic:'star',...(SP.some(x=>x[0]==d.sp)?{sp:d.sp}:{}),...(d.list?{list:true}:{}),why:str(d.why,1200),from:mon(d.from,1),to:mon(d.to,12),ms:Object.fromEntries(Object.entries(d.ms||{}).filter(([k])=>/^([1-9]|1[0-2])$/.test(k)).map(([k,v])=>[k,str(v,120)])),steps:(Array.isArray(d.steps)?d.steps:[]).map(fixS),...(Array.isArray(d.lib)?{lib:d.lib.filter(b=>okId(b?.id)&&b.t).map(b=>({id:b.id,t:str(b.t,160),u:link(str(b.u,400))}))}:{})});
 const isDay=x=>/^\d{4}-\d\d-\d\d$/.test(x);
 const fixH=(id,d)=>{const wd=(Array.isArray(d.wd)?d.wd:[]).filter(x=>Number.isInteger(x)&&x>=0&&x<7);return{id,at:+d.at||0,t:str(d.t,120),from:isDay(d.from)?d.from:today(),wd:wd.length?wd:[0,1,2,3,4,5,6],days:Object.fromEntries(Object.keys(d.days||{}).filter(k=>isDay(k)&&d.days[k]).map(k=>[k,1]))}};
 let mode='in';
