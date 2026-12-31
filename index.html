@@ -51,6 +51,9 @@ main{max-width:660px;margin:auto;padding-bottom:calc(120px + env(safe-area-inset
 .sphere .goal{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}.drag .cards{min-height:64px;border-radius:22px;outline:2px dashed #0000;outline-offset:5px}.drag .to .cards{outline-color:var(--mute)}.drag,.drag *{cursor:grabbing!important}.goal.hole{opacity:.35}.goal.ghost{position:fixed;left:0;top:0;z-index:9;margin:0;pointer-events:none;box-shadow:0 14px 34px #1c204a40;transition:none}
 .td .step{border-bottom:1px solid var(--line);padding:4px 0}.td .step:last-child,.td .sub{border:0}.td .step::before{display:none}.td+#pf{margin-top:18px}
 .gplus{width:100%;display:grid;place-items:center;min-height:44px;margin-top:8px;padding:0;border-radius:16px;background:none;border:1.5px dashed var(--line);color:var(--mute)}.gplus:hover{background:var(--soft);color:var(--ink)}.gplus .ic{width:20px;height:20px}
+.flow .er,.eds .er{grid-template-columns:38px minmax(0,1fr) auto}.er>.sub{grid-column:2/-1}.ed{outline:none;cursor:text;white-space:pre-wrap}.er .ed:focus,.er .ed:hover{background:none}.er:focus-within,.er:hover{background:var(--soft)}.er{border-radius:10px}h1 .ed:empty::before{content:'Название'}.ed[data-ph]:empty::before{content:attr(data-ph);color:var(--mute);font-weight:400}.gh .ck{display:grid;place-items:center;color:var(--mute);font-size:20px;line-height:1}
+.ra{display:flex;opacity:0;padding:4px 4px 0 0}.ra button{width:32px;height:32px;min-height:0;padding:0;border-radius:8px;color:var(--mute);font-size:20px;line-height:1}.ra button:hover{background:var(--bg);color:var(--ink)}.er:hover .ra,.er:focus-within .ra{opacity:1}@media(hover:none){.ra{opacity:.65}.er:hover:not(:focus-within){background:none}}
+.td .er{border-radius:0}.er.sel,.er.sel:hover{background:light-dark(#dcdff6,#353a63)}.rs,.rs *{user-select:none!important;-webkit-user-select:none!important;cursor:default!important}#sb{position:fixed;z-index:7;left:50%;bottom:28px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:4px 6px 4px 18px;border-radius:16px;background:var(--ink);color:var(--bg);width:max-content;box-shadow:0 10px 30px #1c204a33}#sb[hidden]{display:none}#sb button{color:inherit;padding:0 12px;font-weight:700}
 .dones{display:grid;gap:22px}.dones h3 a{text-decoration:none;color:var(--f)}
 .months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:20px}.months a{display:grid;gap:7px;align-content:space-between;padding:11px 7px 12px;border-radius:16px;background:var(--soft);text-decoration:none;font-weight:700;font-size:clamp(13px,3.6vw,15px);line-height:1.2}.months small{color:var(--mute);font-size:13px;font-weight:600}.months .bar{height:4px}.months a[aria-current]{box-shadow:inset 0 0 0 2px var(--acc)}
 #top button{width:44px;padding:9px;border-radius:50%;background:var(--soft)}
@@ -244,6 +247,14 @@ function vYear(){const gs=goals(),st=all(),q=prog(st),card=g=>{const p=prog(g.st
 function stepRow(g,s,meta){const k=g.id+'|'+s.id,on=val(s)==1;
   return `<div class="step ${on?'dn':''}"><button class="ck" role="checkbox" aria-checked="${on}" aria-label="${esc(s.t)}" data-a="tick" data-k="${esc(k)}"><i></i></button><button class="tx" data-a="edit" data-k="e|${esc(k)}">${esc(s.t)}${meta||s.subs?.length?`<small>${esc([meta,s.subs?.length?s.subs.filter(x=>x.d).length+' из '+s.subs.length:''].filter(Boolean).join(' · '))}</small>`:''}</button>
   ${(s.subs||[]).map(u=>`<div class="step sub ${u.d?'dn':''}"><button class="ck" role="checkbox" aria-checked="${!!u.d}" aria-label="${esc(u.t)}" data-a="tick" data-k="${esc(k+'|'+u.id)}"><i></i></button><button class="tx" data-a="edit" data-k="e|${esc(k+'|'+u.id)}">${esc(u.t)}</button></div>`).join('')}</div>`}
+/* on a goal's own page every line is edited in place */
+const edBox=(g,i,t,x='')=>`<div class="tx ed" contenteditable="true" role="textbox" data-k="e|${esc(g.id)}|${esc(i)}" ${x}>${esc(t)}</div>`;
+function edRow(g,s){const k=esc(g.id+'|'+s.id),on=val(s)==1,h=stepRow(g,s),sub=h.slice(h.indexOf('</button>',h.indexOf('class="tx"'))+9);
+  return `<div class="step er ${on?'dn':''}" data-s="${esc(s.id)}"><button class="ck" role="checkbox" aria-checked="${on}" aria-label="${esc(s.t)}" data-a="tick" data-k="${k}"><i></i></button>${edBox(g,s.id,s.t,'aria-label="Текст"')}<span class="ra"><button data-a="edit" data-k="m|${k}" aria-label="Подробнее: ${esc(s.t)}" title="Подробнее">⋯</button><button data-a="sdel" data-k="${k}" aria-label="Удалить: ${esc(s.t)}" title="Удалить">×</button></span>${sub}`}
+const edNew=(g,t)=>`<div class="step er gh"><span class="ck" aria-hidden="true">+</span>${edBox(g,'new','',`aria-label="${t}" data-ph="${t}"`)}</div>`;
+const edTitle=g=>`<span class="ed" contenteditable="true" role="textbox" aria-label="Название цели" data-k="e|${esc(g.id)}|title">${esc(g.title)}</span>`;
+const edWhy=g=>g.why?`<p class="mute ed" contenteditable="true" role="textbox" aria-label="Заметка" data-k="e|${esc(g.id)}|why" style="max-width:560px;white-space:pre-wrap;margin-bottom:14px">${esc(g.why)}</p>`:'';
+const clr=g=>g.steps.length?`<button class="quiet" data-a="clear" data-k="${esc(g.id)}">Очистить список</button>`:'';
 function vMonth(m){const st=all().filter(s=>s.m==m&&dated(s.g)),q=prog(st),left=st.filter(s=>val(s)<1);
   return `${hero(MN[m-1],q.p,`${q.p}%, ${q.d} из ${plural(q.n,'шага','шагов','шагов')}`,m,`<button class="quiet" data-a="go" data-k="m${m-1}" aria-label="Предыдущий месяц" ${m<2?'disabled':''}>←</button><button class="quiet" data-a="go" data-k="m${m+1}" aria-label="Следующий месяц" ${m>11?'disabled':''}>→</button>`)}
   ${now()>m&&m<12&&left.length?`<div class="note row" style="justify-content:space-between"><span>${plural(left.length,'шаг остался','шага остались','шагов остались')} с этого месяца</span><button class="main" data-a="move" data-k="${m}">Перенести в ${MN[m].toLowerCase()}</button></div>`:''}
@@ -266,10 +277,10 @@ function vBooks(g){const q=prog(g.steps),L=g.lib.map((b,i)=>({b,i,s:slot(g,b)}))
 /* a goal that is a plain list of people: one circle each, no months */
 /* the same list can hold projects (g.of=='project'): only names and circles, no percentage */
 function vPeople(g){const q=prog(g.steps),a=g.steps.filter(s=>val(s)<1),d=g.steps.filter(s=>val(s)==1),pj=g.of=='project';
-  return `${hero(esc(g.title),null,pj?plural(q.n,'проект','проекта','проектов'):g.why?esc(g.why):'',curM())}${pj?'':`<div class="ppl"><div class="pct" style="${hue(g)}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke-width="10" style="stroke:var(--c)"/>${q.p?`<circle cx="50" cy="50" r="43" fill="none" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="${q.p} 100" transform="rotate(-90 50 50)" style="stroke:var(--f)"/>`:''}</svg><b>${q.p}%</b></div><div><h2>${q.d} из ${plural(q.n,'человека','человек','человек')}</h2><p class="mute">${!q.n?'Добавьте первое имя':a.length?'Осталось: '+a.length:'Со всеми поговорили'}</p></div></div>`}
-  <form id="pf" data-k="${esc(g.id)}"><input id="pn" autocomplete="off" maxlength="1000" aria-label="${pj?'Название проекта':'Имя человека'}" placeholder="${pj?'Новый проект':'Имя, или несколько через запятую'}"><button class="main">Добавить</button></form>
-  <section class="wk">${a.map(s=>stepRow(g,s)).join('')}</section>${d.length?`<section class="wk"><h2>Готово</h2>${d.map(s=>stepRow(g,s)).join('')}</section>`:''}
-  <div class="row" style="margin-top:26px"><button class="quiet" data-a="gedit" data-k="${esc(g.id)}">Изменить цель</button></div>`}
+  return `${hero(edTitle(g),null,pj?plural(q.n,'проект','проекта','проектов'):g.why?esc(g.why):'',curM())}${pj?'':`<div class="ppl"><div class="pct" style="${hue(g)}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke-width="10" style="stroke:var(--c)"/>${q.p?`<circle cx="50" cy="50" r="43" fill="none" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="${q.p} 100" transform="rotate(-90 50 50)" style="stroke:var(--f)"/>`:''}</svg><b>${q.p}%</b></div><div><h2>${q.d} из ${plural(q.n,'человека','человек','человек')}</h2><p class="mute">${!q.n?'Добавьте первое имя':a.length?'Осталось: '+a.length:'Со всеми поговорили'}</p></div></div>`}
+  ${pj?`<div class="flow td eds">${g.steps.map(s=>edRow(g,s)).join('')}${edNew(g,'Новый проект')}</div>`:`<form id="pf" data-k="${esc(g.id)}"><input id="pn" autocomplete="off" maxlength="1000" aria-label="Имя человека" placeholder="Имя, или несколько через запятую"><button class="main">Добавить</button></form>
+  <div class="eds"><div class="flow td">${a.map(s=>edRow(g,s)).join('')}</div>${d.length?`<h2 style="margin:22px 0 6px">Готово</h2><div class="flow td">${d.map(s=>edRow(g,s)).join('')}</div>`:''}</div>`}
+  <div class="row" style="margin-top:26px">${clr(g)}<button class="quiet" data-a="gedit" data-k="${esc(g.id)}">Изменить цель</button></div>`}
 view.onsubmit=e=>{if(e.target.id!='pf')return;e.preventDefault();const g=G[e.target.dataset.k],i=$('pn'),n=i.value.split(G[e.target.dataset.k]?.todo?/\n/:/[,;\n]/).map(x=>x.trim()).filter(Boolean);if(!g||!n.length)return;i.value='';
   change(g.id,()=>n.forEach(t=>g.steps.push({id:uid(),t:t.slice(0,240),m:g.from,w:0,d:false})));$('pn').focus()};
 const num=(g,m)=>`<span class="num"><button data-a="nm" data-k="${esc(g.id)}|${m}|-1" aria-label="${MN[m-1]}: меньше">−</button><input data-k="n|${esc(g.id)}|${m}" inputmode="numeric" maxlength="6" value="${cntM(g,m)}" aria-label="${MN[m-1]}"><button data-a="nm" data-k="${esc(g.id)}|${m}|1" aria-label="${MN[m-1]}: больше">+</button></span>`;
@@ -281,9 +292,9 @@ function vAuto(g){const T=g.auto,d=g.steps.reduce((a,x)=>a+(x.d?x.n:0),0),sum=g.
   <p class="mute" style="margin-top:14px">${sum<T.total?'Не распределено: '+(T.total-sum):'Всего: '+esc(say_n(sum,T.unit))}</p>
   <div class="row" style="margin-top:20px">${even(g)}<button class="quiet" data-a="gedit" data-k="${esc(g.id)}">Изменить цель</button></div>`}
 function vGoal(g){if(g.lib)return vBooks(g);if(g.list)return vPeople(g);if(g.auto)return vAuto(g);const q=prog(g.steps);
-  return `${hero(esc(g.title),q.p,`${q.d} из ${plural(q.n,'шага','шагов','шагов')}`,curM())}${g.why?`<p class="mute" style="max-width:560px;white-space:pre-line;margin-bottom:14px">${esc(g.why)}</p>`:''}
-  ${g.todo?`<div class="flow td">${g.steps.map(s=>stepRow(g,s)).join('')}</div><form id="pf" data-k="${esc(g.id)}"><input id="pn" autocomplete="off" maxlength="240" aria-label="Новый шаг" placeholder="Что ещё сделать"><button class="main">Добавить</button></form>`:`<div class="flow">${MN.map((n,i)=>{const a=g.steps.filter(s=>s.m==i+1).sort((x,y)=>g.seq?0:(x.w||5)-(y.w||5));return a.length||g.seq&&i+1>=g.from&&i+1<=g.to?`<section class="${a.length&&a.every(s=>val(s)==1)?'ok':''} ${g.seq?'sq':''}"><h3>${n}</h3><div>${a.map(s=>stepRow(g,s)).join('')}</div>${g.seq?num(g,i+1):''}</section>`:''}).join('')}</div>`}
-  <div class="row" style="margin-top:26px">${g.seq?even(g):''}${q.n&&!g.todo?`<button class="quiet" data-a="add" data-k="${esc(g.id)}|${Math.max(g.from,Math.min(curM(),g.to))}">+ Шаг</button>`:''}<button class="${q.n?'quiet':'main'}" data-a="split" data-k="${esc(g.id)}">${q.n?'Предложить ещё шаги':'Разделить на шаги'}</button><button class="quiet" data-a="gedit" data-k="${esc(g.id)}">Изменить цель</button></div>`}
+  return `${hero(g.seq?esc(g.title):edTitle(g),q.p,`${q.d} из ${plural(q.n,'шага','шагов','шагов')}`,curM())}${edWhy(g)}
+  ${g.todo?`<div class="flow td eds">${g.steps.map(s=>edRow(g,s)).join('')}${edNew(g,'Новый пункт')}</div>`:`<div class="flow ${g.seq?'':'eds'}">${MN.map((n,i)=>{const a=g.steps.filter(s=>s.m==i+1).sort((x,y)=>g.seq?0:(x.w||5)-(y.w||5));return a.length||g.seq&&i+1>=g.from&&i+1<=g.to?`<section class="${a.length&&a.every(s=>val(s)==1)?'ok':''} ${g.seq?'sq':''}"><h3>${n}</h3><div>${a.map(s=>g.seq?stepRow(g,s):edRow(g,s)).join('')}</div>${g.seq?num(g,i+1):''}</section>`:''}).join('')}</div>`}
+  <div class="row" style="margin-top:26px">${g.seq?even(g):clr(g)}${g.seq||g.todo||!q.n?'':`<button class="quiet" data-a="flat" data-k="${esc(g.id)}">Убрать месяцы</button>`}${q.n&&!g.todo?`<button class="quiet" data-a="add" data-k="${esc(g.id)}|${Math.max(g.from,Math.min(curM(),g.to))}">+ Шаг</button>`:''}<button class="${q.n?'quiet':'main'}" data-a="split" data-k="${esc(g.id)}">${q.n?'Предложить ещё шаги':'Разделить на шаги'}</button><button class="quiet" data-a="gedit" data-k="${esc(g.id)}">Изменить цель</button></div>`}
 
 /* daily tracker */
 const WD=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
@@ -307,18 +318,19 @@ let last='',popK='',keepV=true,from='year',ret=0;const pos={},BACK='<div class="
 /* back: from a goal to the page it was opened from, at the same place; from a month or a day to the year */
 const back=()=>{if(!last||last=='year')return;ret=1;location.hash=last.startsWith('g-')?from:'year'};
 addEventListener('scroll',()=>{if(last)pos[last]=scrollY},{passive:true});
-let drag=null;
-function draw(){if(!ready)return;if(drag){drag.late=1;return}const h=location.hash.slice(1)||'year',foc=document.activeElement?.dataset?.k,pn=$('pn'),pv=pn?.value,pf=pn&&document.activeElement==pn,av=keepV&&document.activeElement?.matches?.('.num input')?document.activeElement.value:null;keepV=true;let m,g,i;
+let drag=null,comp=0,late=0,pend=null,noKeep=0,drawing=0;const sel=new Set;
+function draw(){if(!ready)return;if(drag||comp){late=1;return}const ae=document.activeElement?.closest?.('.ed'),ek=ae&&view.contains(ae)?ae.dataset.k:'',et=ae&&edTxt(ae),eo=ae&&caretAt(ae),ey=scrollY;if(ae&&last!=(location.hash.slice(1)||'year'))commit();const h=location.hash.slice(1)||'year',foc=document.activeElement?.dataset?.k,pn=$('pn'),pv=pn?.value,pf=pn&&document.activeElement==pn,av=keepV&&document.activeElement?.matches?.('.num input')?document.activeElement.value:null;keepV=true;let m,g,i;
   if(h[0]=='g'&&h[1]=='-')g=G[h.slice(2)];else if(h=='month')m=curM();else if(/^m([1-9]|1[0-2])$/.test(h))m=+h.slice(1);else if(h=='day')i=today();else if(/^d-\d{4}-\d\d-\d\d$/.test(h))i=iso(at(h.slice(2)));
-  if(g&&last!=h&&last&&!last.startsWith('g-'))from=last;view.innerHTML=(g||m||i?BACK:'')+(g?vGoal(g):m?vMonth(m):i?vDay(i):vYear());
+  if(g&&last!=h&&last&&!last.startsWith('g-'))from=last;drawing=1;view.innerHTML=(g||m||i?BACK:'')+(g?vGoal(g):m?vMonth(m):i?vDay(i):vYear());drawing=0;
   $('nY').toggleAttribute('aria-current',!m&&!g&&!i);$('nM').toggleAttribute('aria-current',!!m);$('nD').toggleAttribute('aria-current',!!i);
   if(foc){const e=[...view.querySelectorAll('[data-k]')].find(e=>e.dataset.k==foc);e?.focus({preventScroll:true});if(e&&av!=null&&e.value!=av)e.value=av}
+  if(ek&&last==h&&!noKeep){const e=edEl(ek);if(e){if(edTxt(e)!=et)e.textContent=et;if(pend)pend=e;caret(e,eo);if(scrollY!=ey)scrollTo(0,ey)}}noKeep=0;if(last!=h)sel.clear();paintSel();
   if($('pn')&&last==h&&pn){$('pn').value=pv;if(pf)$('pn').focus({preventScroll:true})}
   if(popK){[...view.querySelectorAll('.ck')].find(e=>e.dataset.k==popK)?.classList.add('pop');popK=''}
   if(last!=h){if(!(i&&/^d/.test(last))){const y=ret&&pos[h]||0;last=h;scrollTo(0,y)}ret=0;last=h}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
 addEventListener('hashchange',draw);
-addEventListener('keydown',e=>{if(e.key=='Escape'&&!document.querySelector('dialog[open]')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return document.documentElement.classList.contains('peek')?peek(false):back();if(!/^Arrow(Left|Right)$/.test(e.key)||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;view.querySelectorAll('.hero [data-a=go]')[e.key=='ArrowLeft'?0:1]?.click()});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!document.querySelector('dialog[open]')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return document.documentElement.classList.contains('peek')?peek(false):back();if(!/^Arrow(Left|Right)$/.test(e.key)||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.target.isContentEditable)return;view.querySelectorAll('.hero [data-a=go]')[e.key=='ArrowLeft'?0:1]?.click()});
 
 const find=k=>{const[a,b,c]=k.split('|'),g=G[a],s=g?.steps.find(x=>x.id==b),u=c&&s?.subs?.find(x=>x.id==c);return{g,s,u}};
 view.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.k;
@@ -331,6 +343,8 @@ view.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dat
   vw(){vw=k.slice(2);try{localStorage.setItem('view',vw)}catch{}draw()},
   nm(){const[a,m,d]=k.split('|'),g=G[a];if(g)setN(g,+m,Math.max(0,cntM(g,+m)+ +d))},
   even(){const g=G[k];if(g)change(k,()=>{for(const m in g.fix)if(g.fix[m])delete g.fix[m];share(g)},'Разделено поровну')},
+  sdel(){const[a,i]=k.split('|');delRows(a,[i])},clear(){delRows(k,G[k]?.steps.map(s=>s.id)||[])},
+  flat(){const g=G[k];if(g){mark(k);change(k,()=>{inOrder(g);g.todo=true},'Теперь просто список')}},
   hnew:()=>openHabit(),hedit:()=>openHabit(k.slice(2)),
   gedit:()=>openGoal(k),split:()=>split(k),
   move(){const m=+k;change(goals().filter(g=>dated(g)&&g.steps.some(s=>s.m==m&&val(s)<1)).map(g=>g.id),()=>goals().filter(g=>dated(g)&&g.steps.some(s=>s.m==m&&val(s)<1)).forEach(g=>g.auto||g.seq?carry(g,m):g.steps.forEach(s=>{if(s.m==m&&val(s)<1){s.m=m+1;s.w=0}})),'Шаги перенесены')}})[b.dataset.a]()};
@@ -370,6 +384,68 @@ tabsEl.addEventListener('click',e=>{if(e.target.closest('a,button'))peek(false)}
  addEventListener('contextmenu',e=>{if(drag||p&&!p.mouse)e.preventDefault()});view.addEventListener('dragstart',e=>e.preventDefault());
  addEventListener('click',e=>{if(hush){hush=0;e.preventDefault();e.stopPropagation()}},true);
  addEventListener('keydown',e=>{if(drag&&e.key=='Escape'){e.stopImmediatePropagation();stop(false)}},true)}
+
+/* editing lines in place, like Notion: Enter adds a line, Backspace on an empty one removes it, several lines can be selected and deleted */
+const edTxt=e=>e.dataset.k.endsWith('|why')?e.innerText.replace(/\u00a0/g,' ').trim():e.textContent.replace(/\s+/g,' ').trim();
+const edEl=k=>[...view.querySelectorAll('.ed')].find(e=>e.dataset.k==k),edK=(a,i)=>'e|'+a+'|'+i;
+const caretAt=e=>{const q=getSelection();if(!q.rangeCount||!e.contains(q.anchorNode))return 0;const c=q.getRangeAt(0).cloneRange();c.selectNodeContents(e);c.setEnd(q.anchorNode,q.anchorOffset);return c.toString().length};
+const caret=(e,n)=>{if(!e)return;e.focus({preventScroll:true});let c=n==null?1e9:n,t=null;const w=document.createTreeWalker(e,4);while(w.nextNode()){t=w.currentNode;if(c<=t.length)break;c-=t.length}const q=getSelection();if(t)q.collapse(t,Math.min(Math.max(c,0),t.length));else q.collapse(e,0)};
+const see=e=>{const q=e?.getBoundingClientRect();if(q&&(q.bottom>innerHeight-110||q.top<70))e.scrollIntoView({block:'center'})};
+let eT;const past=[];
+const mark=a=>{const g=G[a];if(!g)return;const j=JSON.stringify(g),z=past[past.length-1];if(z?.a==a&&z.j==j)return;past.push({a,j});if(past.length>60)past.shift()};
+function commit(){clearTimeout(eT);const e=pend;pend=null;if(!e)return;const[,a,i]=e.dataset.k.split('|'),g=G[a],t=edTxt(e);if(!g||i=='new')return;
+  if(i=='title'||i=='why'){if((t||i=='why')&&t!=g[i]){mark(a);g[i]=t.slice(0,i=='why'?2000:200);save(a)}return}
+  const s=g.steps.find(x=>x.id==i);if(s&&t&&t!=s.t){mark(a);s.t=t.slice(0,240);save(a)}}
+const step=(s,t)=>({id:uid(),t:t.slice(0,240),m:s?.m,w:s?.w||0,d:false});
+function delRows(a,ids){commit();const g=G[a];ids=ids.filter(i=>g?.steps.some(s=>s.id==i));if(!ids.length)return;mark(a);sel.clear();noKeep=1;change(a,()=>g.steps=g.steps.filter(s=>!ids.includes(s.id)),'Удалено: '+plural(ids.length,'строка','строки','строк'))}
+/* put lines into the list; from the bottom empty line they go to the end */
+function addLines(e,lines,off){const[,a,i]=e.dataset.k.split('|'),g=G[a];if(!g)return;commit();mark(a);const txt=edTxt(e),raw=e.textContent;
+  if(i=='new'){const n=lines.filter(Boolean).map(t=>step({m:Math.max(g.from,Math.min(curM(),g.to))},t));e.textContent='';noKeep=1;change(a,()=>g.steps.push(...n));const z=edEl(e.dataset.k);caret(z,0);return see(z)}
+  const s=g.steps.find(x=>x.id==i);if(!s)return;const l=raw.slice(0,off),z=raw.slice(off);let to=s,at=null;noKeep=1;
+  change(a,()=>{const p=g.steps.indexOf(s);if(lines.length==2&&!lines[0]&&!lines[1]&&!l.trim()&&txt){to=step(s,'');g.steps.splice(p,0,to);at=0;return}
+    s.t=(l+lines[0]).trim().slice(0,240);const n=lines.slice(1).map(t=>step(s,t));at=n.length?n[n.length-1].t.length:0;if(n.length){to=n[n.length-1];to.t=(to.t+z).trim().slice(0,240)}g.steps.splice(p+1,0,...n)});
+  const f=edEl(edK(a,to.id));caret(f,at);see(f)}
+view.addEventListener('input',e=>{const d=e.target.closest?.('.ed');if(!d)return;pend=d;clearTimeout(eT);if(!comp)eT=setTimeout(commit,600)});
+view.addEventListener('compositionstart',()=>comp=1);view.addEventListener('compositionend',()=>{comp=0;clearTimeout(eT);eT=setTimeout(commit,600);if(late){late=0;draw()}});
+view.addEventListener('beforeinput',e=>{const d=e.target.closest?.('.ed');if(!d)return;const br=e.inputType=='insertParagraph'||e.inputType=='insertLineBreak';
+  if(/^format/.test(e.inputType))return e.preventDefault();if(!br||d.dataset.k.endsWith('|why'))return;e.preventDefault();pend=d;
+  if(d.dataset.k.endsWith('|title')){commit();return caret(view.querySelector('.eds .ed'))}
+  if(d.dataset.k.endsWith('|new')&&!edTxt(d))return;const q=getSelection();if(!q.isCollapsed)q.deleteFromDocument();addLines(d,['',''].map((x,n)=>d.dataset.k.endsWith('|new')&&!n?edTxt(d):x),caretAt(d))});
+view.addEventListener('paste',e=>{const d=e.target.closest?.('.ed');if(!d)return;e.preventDefault();const t=e.clipboardData.getData('text/plain'),why=d.dataset.k.endsWith('|why'),L=t.split(/\r?\n/).map(x=>x.replace(/^\s*(?:[-*•–◦○]|\d+[.)]|\[[ xX]?\])\s+/,'').trim()).filter(Boolean);
+  if(L.length<2||why||d.dataset.k.endsWith('|title'))return document.execCommand('insertText',false,why?t:L.join(' '));
+  const q=getSelection();if(!q.isCollapsed)q.deleteFromDocument();pend=d;if(d.dataset.k.endsWith('|new'))L[0]=(edTxt(d)+' '+L[0]).trim();addLines(d,L,caretAt(d))});
+view.addEventListener('drop',e=>{if(e.target.closest?.('.ed'))e.preventDefault()});
+view.addEventListener('focusout',e=>{const d=e.target.closest?.('.ed');if(!d||drawing||!d.isConnected)return;const[,a,i]=d.dataset.k.split('|'),g=G[a],t=edTxt(d);if(!g)return;pend=d;commit();
+  if(i=='new'){if(t){d.textContent='';mark(a);g.steps.push(step({m:Math.max(g.from,Math.min(curM(),g.to))},t));save(a);setTimeout(draw,250)}}
+  else if(i=='title'){if(!t)d.textContent=g.title}
+  else if(i!='why'&&!t){const s=g.steps.find(x=>x.id==i);if(s){if(s.t)mark(a);g.steps=g.steps.filter(x=>x!=s);save(a);setTimeout(draw,250)}}});
+addEventListener('pagehide',commit);document.addEventListener('visibilitychange',()=>{if(document.hidden)commit()});
+/* selected lines */
+const bar2=document.createElement('div');bar2.id='sb';bar2.hidden=true;bar2.innerHTML='<b></b><button data-b="tick">Отметить</button><button data-b="del">Удалить</button><button data-b="no" aria-label="Снять выделение">×</button>';document.body.append(bar2);
+const rows=()=>[...view.querySelectorAll('.eds .er[data-s]')],page=()=>location.hash.startsWith('#g-')?location.hash.slice(3):'';
+function paintSel(){const R=rows();for(const i of[...sel])if(!R.some(e=>e.dataset.s==i))sel.delete(i);R.forEach(e=>e.classList.toggle('sel',sel.has(e.dataset.s)));bar2.hidden=!sel.size;bar2.firstChild.textContent='Выбрано: '+sel.size}
+const pick=a=>{sel.clear();a.forEach(e=>sel.add(e.dataset.s));paintSel()},unpick=()=>{if(sel.size){sel.clear();paintSel()}},letGo=()=>{getSelection().removeAllRanges();document.activeElement?.blur?.()};
+bar2.onclick=e=>{const b=e.target.closest('button')?.dataset.b,a=page(),g=G[a],I=[...sel];if(!b)return;if(b=='del')return delRows(a,I);if(b=='tick'&&g){mark(a);const S=g.steps.filter(s=>I.includes(s.id)),on=S.some(s=>val(s)<1);sel.clear();return change(a,()=>S.forEach(s=>{s.d=on;s.subs?.forEach(x=>x.d=on)}))}unpick()};
+{let p=null,hush=0;
+ document.addEventListener('pointerdown',e=>{if(bar2.contains(e.target))return;const r=e.target.closest?.('.er[data-s]');
+  if(e.shiftKey&&r&&e.pointerType=='mouse'){const R=rows(),c=document.activeElement?.closest?.('.er[data-s]')||R.find(x=>sel.has(x.dataset.s));if(c&&c!=r){e.preventDefault();const i=R.indexOf(c),j=R.indexOf(r);letGo();return pick(R.slice(Math.min(i,j),Math.max(i,j)+1))}}
+  unpick();if(e.pointerType!='mouse'||e.button||!view.querySelector('.eds')||!view.contains(e.target)&&e.target!=view||e.target.closest('button,input,select,a,.hero'))return;p={r,y:e.clientY+scrollY,on:0}});
+ document.addEventListener('mousedown',e=>{if(e.shiftKey&&sel.size)e.preventDefault();if(e.target.closest?.('.ra button'))e.preventDefault()});
+ document.addEventListener('pointermove',e=>{if(!p)return;if(!(e.buttons&1)){p=null;return}const y=e.clientY+scrollY,a=Math.min(y,p.y),b=Math.max(y,p.y),H=rows().filter(x=>{const q=x.getBoundingClientRect();return q.bottom+scrollY>a&&q.top+scrollY<b});
+  if(!p.on&&!(p.r?H.length>1:H.length&&b-a>6))return;if(!p.on){p.on=1;letGo();root.classList.add('rs')}getSelection().removeAllRanges();pick(H);e.preventDefault();if(e.clientY>innerHeight-40)scrollBy(0,12);else if(e.clientY<40)scrollBy(0,-12)});
+ addEventListener('pointerup',()=>{if(p?.on){hush=1;setTimeout(()=>hush=0,40);root.classList.remove('rs')}p=null});
+ document.addEventListener('selectstart',e=>{if(p?.on)e.preventDefault()});
+ addEventListener('click',e=>{if(hush&&view.contains(e.target)){hush=0;e.preventDefault();e.stopPropagation()}},true)}
+document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||!view.querySelector('.eds')||e.isComposing)return;const d=e.target.closest?.('.ed'),cm=e.metaKey||e.ctrlKey,key=e.key.toLowerCase(),c=e.code,fld=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName),stop=()=>{e.preventDefault();e.stopPropagation()},a=page(),g=G[a];if(!g||fld)return;
+  if(cm&&(c=='KeyZ'||key=='z')&&!e.shiftKey){if(pend)commit();const z=past.pop();if(z){stop();$('toast').hidden=true;G[z.a]=JSON.parse(z.j);noKeep=1;save(z.a);draw()}return}
+  if(cm&&(c=='KeyA'||key=='a')){const q=getSelection().toString().trim();if(!d||!edTxt(d)||q==edTxt(d)||q.length>=edTxt(d).length&&q){stop();letGo();pick(rows())}return}
+  if(sel.size){if(key=='backspace'||key=='delete'){stop();return delRows(a,[...sel])}if(key=='escape'){stop();return unpick()}
+    if(cm&&(c=='KeyC'||c=='KeyX')){stop();navigator.clipboard?.writeText(g.steps.filter(s=>sel.has(s.id)).map(s=>s.t).join('\n')).catch(()=>{});if(c=='KeyX')delRows(a,[...sel]);return}if(!cm&&key.length==1)unpick()}
+  if(!d)return;if(key=='escape'){stop();return d.blur()}
+  const i=d.dataset.k.split('|')[2],L=[...view.querySelectorAll('.eds .ed')],n=L.indexOf(d),q=getSelection();if(n<0)return;
+  if(key=='backspace'&&q.isCollapsed&&!caretAt(d)){const s=g.steps.find(x=>x.id==i),pr=L[n-1],t=edTxt(d);if(!pr){if(s&&!t){stop();delRows(a,[i]);caret(view.querySelector('.eds .ed'),0)}return}stop();const ps=g.steps.find(x=>x.id==pr.dataset.k.split('|')[2]);
+    if(!s){if(!t)caret(pr);return}commit();const o=ps.t.length;mark(a);noKeep=1;change(a,()=>{if(t)ps.t=(ps.t+t).slice(0,240);g.steps=g.steps.filter(x=>x!=s)});return caret(edEl(edK(a,ps.id)),o)}
+  if((key=='arrowup'||key=='arrowdown')&&!cm&&!e.shiftKey&&q.rangeCount){const box=d.getBoundingClientRect(),z=q.getRangeAt(0).getClientRects()[0],up=key=='arrowup',edge=!z||(up?z.top-box.top<22:box.bottom-z.bottom<22),t=L[n+(up?-1:1)];if(edge&&t){stop();const o=caretAt(d);caret(t,o);see(t)}}},true);
 
 /* dialogs */
 const opts=a=>a.map((t,i)=>`<option value="${i+1}">${t}</option>`).join('');
@@ -464,8 +540,11 @@ const why=e=>{const c=String(e?.code||'');return/already-in-use/.test(c)?'Так
 $('me').onclick=()=>{$('m-mail').textContent=U?.email||'';$('m-err').textContent='';$('m-sure').hidden=true;$('m-inst').textContent=standalone()?'':howto;$('md').showModal()};
 $('m-save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'moy-2027',goals:goals(),habits:habits()})],{type:'application/json'}));a.download='moy-2027.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)};
 $('m-load').onclick=()=>$('m-file').click();
+/* the copy wins, but ticks and lines made here by hand (long ids) stay */
+const join=(o,x)=>{if(!o)return x;const dn=g=>g.steps.filter(s=>val(s)==1).length;if(x.lib||x.auto||x.seq)return dn(o)>dn(x)?o:x;
+  const n={...x,steps:x.steps.map(s=>{const p=o.steps.find(z=>z.id==s.id);return p&&val(p)==1?{...s,d:true,...(s.subs?{subs:s.subs.map(u=>({...u,d:true}))}:{})}:s})};n.steps.push(...o.steps.filter(s=>s.id.length>9&&s.t&&!n.steps.some(z=>z.id==s.id)));return n};
 async function load(t){const j=JSON.parse(t),g=(j.goals||[]).filter(x=>okId(x?.id)&&!x.id.startsWith('hb')&&x.title).map(x=>fixG(x.id,x)),h=(j.habits||[]).filter(x=>okId(x?.id)&&x.id.startsWith('hb')&&x.t).map(x=>fixH(x.id,x));if(!g.length&&!h.length)throw 0;
-  change([...g,...h].map(x=>x.id),()=>{g.forEach(x=>G[x.id]=x);h.forEach(x=>H[x.id]=x)},`Загружено: ${plural(g.length,'цель','цели','целей')}, ${plural(h.length,'привычка','привычки','привычек')}`)}
+  change([...g,...h].map(x=>x.id),()=>{g.forEach(x=>G[x.id]=join(G[x.id],x));h.forEach(x=>{const o=H[x.id];H[x.id]=o?{...x,days:{...x.days,...o.days}}:x})},`Загружено: ${plural(g.length,'цель','цели','целей')}, ${plural(h.length,'привычка','привычки','привычек')}`)}
 $('m-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(!ready||!hReady)throw 0;await load(await f.text());$('md').close()}catch{$('m-err').textContent='Этот файл не подходит. Нужна копия из «Мой 2027».'}};
 $('m-out').onclick=async()=>{if(!navigator.onLine){$('m-err').textContent='Нет интернета. Выйдите, когда связь появится, чтобы не потерять отметки.';return}
   await F.d.waitForPendingWrites(F.db);stops.forEach(f=>f());await F.b.signOut(F.auth);await F.d.terminate(F.db);await F.d.clearIndexedDbPersistence(F.db).catch(()=>{});location.hash='';location.reload()};
