@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8">
+<html lang="ru" class="nomenu"><head><meta charset="utf-8">
 <title>Мой 2027</title>
 <meta name="description" content="Минималистичный планер: большие цели, маленькие шаги и ежедневные привычки.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
@@ -47,6 +47,7 @@ main{max-width:660px;margin:auto;padding-bottom:calc(120px + env(safe-area-inset
 .num{display:inline-flex;align-items:center;align-self:start}.num button{width:36px;height:40px;min-height:0;padding:0;color:var(--mute);font-size:19px;font-weight:600}.num button:hover{background:var(--soft)}.num input{width:46px;min-height:0;height:36px;padding:0;text-align:center;font-weight:700;border:0;border-radius:9px}.sq .num{opacity:.75}.sq .num input{width:30px;background:none}.sq .num button{width:28px}
 @media(max-width:600px){.flow .sq{grid-template-columns:76px minmax(0,1fr) auto}}
 .bl .step{grid-template-columns:38px minmax(0,1fr) auto;border-bottom:1px solid var(--line);padding:4px 0;align-items:start}.bl .step:last-child{border:0}.bl .step::before{display:none}.bl .tx{font-weight:600}.bl select{width:auto;min-height:40px;height:40px;padding:0 6px;border:0;border-radius:10px;background:none;color:var(--mute);font-size:16px;font-weight:700;text-align:right;text-align-last:right;cursor:pointer}.bl select:hover{background:var(--soft)}.bl select.no{font-weight:400;opacity:.7}
+.back{position:sticky;z-index:3;top:calc(8px + env(safe-area-inset-top));height:0;padding:0 max(12px,calc(4vw - 8px));pointer-events:none}.back button{pointer-events:auto;display:inline-flex;align-items:center;gap:4px;padding:0 16px 0 10px;border-radius:22px;background:var(--soft);color:var(--ink);font-weight:700;margin-top:calc(12px + env(safe-area-inset-top))}.back .ic{width:20px;height:20px}.back+.hero{padding-top:calc(72px + env(safe-area-inset-top))}
 .dones{display:grid;gap:22px}.dones h3 a{text-decoration:none;color:var(--f)}
 .months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:20px}.months a{display:grid;gap:7px;align-content:space-between;padding:11px 7px 12px;border-radius:16px;background:var(--soft);text-decoration:none;font-weight:700;font-size:clamp(13px,3.6vw,15px);line-height:1.2}.months small{color:var(--mute);font-size:13px;font-weight:600}.months .bar{height:4px}.months a[aria-current]{box-shadow:inset 0 0 0 2px var(--acc)}
 #top button{width:44px;padding:9px;border-radius:50%;background:var(--soft)}
@@ -76,7 +77,7 @@ main{max-width:660px;margin:auto;padding-bottom:calc(120px + env(safe-area-inset
 .cells{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:2px}.cells i{aspect-ratio:1;border-radius:3px;background:var(--soft)}.cells .o{background:var(--line)}.cells .t{outline:2px solid var(--ink);outline-offset:0}
 </style>
 <div id="top" hidden><button id="me" aria-label="Профиль" ><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="13" cy="9.5" r="4.5"/><path d="M4.5 22.5c1.2-4.6 4.5-6.5 8.5-6.5s7.3 1.9 8.5 6.5" stroke-linecap="round"/></svg></button></div>
-<nav id="tabs" hidden aria-label="Разделы"><b class="wideonly">Мой 2027</b><a href="#year" id="nY"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /> <path d="M15 5.764v15" /> <path d="M9 3.236v15" /></svg>Год</a><a href="#month" id="nM"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="M8 13h.01" /> <path d="M12 13h.01" /> <path d="M16 13h.01" /> <path d="M8 17h.01" /> <path d="M12 17h.01" /> <path d="M16 17h.01" /></svg>Месяц</a><a href="#day" id="nD"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></svg>День</a><button id="new" disabled aria-label="Новая цель"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="M12 5v14" /></svg><span class="wideonly">Новая цель</span></button><button id="hide" class="wideonly"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" /> <path d="m16 15-3-3 3-3" /></svg>Скрыть меню</button></nav><button id="menu" aria-label="Показать меню" title="Показать меню"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" /> <path d="m14 9 3 3-3 3" /></svg></button>
+<nav id="tabs" hidden aria-label="Разделы"><b class="wideonly">Мой 2027</b><a href="#year" id="nY"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /> <path d="M15 5.764v15" /> <path d="M9 3.236v15" /></svg>Год</a><a href="#month" id="nM"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="M8 13h.01" /> <path d="M12 13h.01" /> <path d="M16 13h.01" /> <path d="M8 17h.01" /> <path d="M12 17h.01" /> <path d="M16 17h.01" /></svg>Месяц</a><a href="#day" id="nD"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></svg>День</a><button id="new" disabled aria-label="Новая цель"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="M12 5v14" /></svg><span class="wideonly">Новая цель</span></button></nav><button id="menu" aria-label="Показать меню" title="Показать меню"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" /> <path d="m14 9 3 3-3 3" /></svg></button>
 <main><p id="note" class="note" role="status" hidden></p><div id="view"><div style="padding:40px 22px"><h1>Мой 2027</h1><p class="mute" style="margin-top:8px">Загружаю…</p></div></div></main>
 
 <style>
@@ -97,10 +98,9 @@ body{padding-left:232px}main{max-width:1240px;margin:0 auto;padding-bottom:60px}
 #tabs a{display:flex;align-items:center;gap:12px;font-size:16px;padding:12px 14px;border-radius:14px}#tabs a:hover{background:var(--soft)}
 #tabs button{width:auto;height:48px;border-radius:16px;margin:18px 0 0;display:flex;align-items:center;justify-content:center;gap:10px}
 #tabs{touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .25s}#tabs a{-webkit-user-drag:none}body{transition:padding .25s}
-#tabs #hide{display:flex;margin-top:auto;background:none;color:var(--mute);justify-content:flex-start;padding:0 14px;font-weight:700;font-size:15px}#tabs #hide:hover{background:var(--soft)}
-.nomenu #tabs{transform:translateX(-101%);visibility:hidden;transition:transform .25s,visibility 0s .25s}.nomenu body{padding-left:0}.nomenu main{max-width:1760px;padding-left:36px}
+.nomenu #tabs{transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility 0s .2s;z-index:6}.nomenu.peek #tabs{transform:none;visibility:visible;transition:transform .2s;box-shadow:0 0 40px #1c204a2e}.nomenu body{padding-left:0}.nomenu main{max-width:1760px;padding-left:36px}
 .nomenu #tabs:not([hidden])+#menu{display:grid;place-items:center;position:fixed;z-index:4;left:12px;top:30px;width:44px;padding:0;color:var(--mute)}.nomenu #menu:hover{background:var(--soft)}
-.hero{padding:34px 40px 0}.sheet{padding:28px 40px 0}
+.hero{padding:34px 40px 0}.sheet{padding:28px 40px 0}.back{padding:0 40px}.back button{margin-top:18px}.back+.hero{padding-top:84px}
 .months{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.months a{padding:14px 14px 15px;font-size:16px}.months a:hover{box-shadow:inset 0 0 0 1px var(--mute)}
 .spheres{columns:3 270px;column-gap:28px}
 .lr{grid-template-columns:minmax(0,2.2fr) 200px minmax(120px,1fr) 80px minmax(0,1.7fr);gap:18px;padding:11px 8px}.lh{display:grid;color:var(--mute);font-weight:700;font-size:14px;padding-block:6px}.lr>.pr{grid-column:auto}.lr>.mute{text-align:left}.lr>.nx{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}a.lr:hover{background:var(--soft)}
@@ -110,7 +110,7 @@ body{padding-left:232px}main{max-width:1240px;margin:0 auto;padding-bottom:60px}
 .wk{max-width:none}body:has(#tabs[hidden]){padding-left:0}
 
 .tx{border-radius:10px}.tx:hover{background:var(--soft)}
-#toast{left:calc(50% + 116px);bottom:28px}#note{left:264px}
+#toast{bottom:28px}
 }
 @media(min-width:900px) and (max-width:1150px){.spheres{columns:2}.months{grid-template-columns:repeat(4,minmax(0,1fr))}.hero,.sheet{padding-left:28px;padding-right:28px}}
 @media(min-width:900px){
@@ -296,22 +296,25 @@ function vDay(i){if(!hReady)return hero('День',null,'Загружаю при
   ${st.length?`<section class="wk"><h2>Шаги этой недели</h2>${st.map(s=>stepRow(s.g,s,s.g.title)).join('')}</section>`:''}
   </div><div>${habits().length?`<section class="wk"><h2>${MN[m-1]} по дням</h2>${habits().map(h=>{const ds=Array.from({length:len},(_,k)=>pre+String(k+1).padStart(2,'0')),n=ds.filter(x=>h.days[x]).length,z=ds.filter(x=>due(h,x)).length;
     return `<div class="hm"><p><b>${esc(h.t)}</b><span class="mute" style="flex:none">${n} из ${z}</span></p><div class="cells" role="img" aria-label="Выполнено ${n} из ${z}">${ds.map(x=>`<i class="${x==t?'t ':''}${x<=t&&due(h,x)?'o':''}"${h.days[x]?` style="background:${col(m)}"`:''}></i>`).join('')}</div></div>`}).join('')}</section>`:''}</div></div>`}
-let last='',popK='',keepV=true;
+let last='',popK='',keepV=true,from='year',ret=0;const pos={},BACK='<div class="back"><button data-a="back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Назад</button></div>';
+/* back: from a goal to the page it was opened from, at the same place; from a month or a day to the year */
+const back=()=>{if(!last||last=='year')return;ret=1;location.hash=last.startsWith('g-')?from:'year'};
+addEventListener('scroll',()=>{if(last)pos[last]=scrollY},{passive:true});
 function draw(){if(!ready)return;const h=location.hash.slice(1)||'year',foc=document.activeElement?.dataset?.k,pn=$('pn'),pv=pn?.value,pf=pn&&document.activeElement==pn,av=keepV&&document.activeElement?.matches?.('.num input')?document.activeElement.value:null;keepV=true;let m,g,i;
   if(h[0]=='g'&&h[1]=='-')g=G[h.slice(2)];else if(h=='month')m=curM();else if(/^m([1-9]|1[0-2])$/.test(h))m=+h.slice(1);else if(h=='day')i=today();else if(/^d-\d{4}-\d\d-\d\d$/.test(h))i=iso(at(h.slice(2)));
-  view.innerHTML=g?vGoal(g):m?vMonth(m):i?vDay(i):vYear();
+  if(g&&last!=h&&last&&!last.startsWith('g-'))from=last;view.innerHTML=(g||m||i?BACK:'')+(g?vGoal(g):m?vMonth(m):i?vDay(i):vYear());
   $('nY').toggleAttribute('aria-current',!m&&!g&&!i);$('nM').toggleAttribute('aria-current',!!m);$('nD').toggleAttribute('aria-current',!!i);
   if(foc){const e=[...view.querySelectorAll('[data-k]')].find(e=>e.dataset.k==foc);e?.focus({preventScroll:true});if(e&&av!=null&&e.value!=av)e.value=av}
   if($('pn')&&last==h&&pn){$('pn').value=pv;if(pf)$('pn').focus({preventScroll:true})}
   if(popK){[...view.querySelectorAll('.ck')].find(e=>e.dataset.k==popK)?.classList.add('pop');popK=''}
-  if(last!=h){if(!(i&&/^d/.test(last)))scrollTo(0,0);last=h}}
+  if(last!=h){if(!(i&&/^d/.test(last))){const y=ret&&pos[h]||0;last=h;scrollTo(0,y)}ret=0;last=h}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
 addEventListener('hashchange',draw);
-addEventListener('keydown',e=>{if(!/^Arrow(Left|Right)$/.test(e.key)||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;view.querySelectorAll('.hero [data-a=go]')[e.key=='ArrowLeft'?0:1]?.click()});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!document.querySelector('dialog[open]')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return document.documentElement.classList.contains('peek')?peek(false):back();if(!/^Arrow(Left|Right)$/.test(e.key)||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;view.querySelectorAll('.hero [data-a=go]')[e.key=='ArrowLeft'?0:1]?.click()});
 
 const find=k=>{const[a,b,c]=k.split('|'),g=G[a],s=g?.steps.find(x=>x.id==b),u=c&&s?.subs?.find(x=>x.id==c);return{g,s,u}};
 view.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.k;
-  ({new:()=>openGoal(),go:()=>location.hash=k,
+  ({new:()=>openGoal(),back,go:()=>location.hash=k,
   tick(){const{g,s,u}=find(k);if(!s)return;if(g.lib&&!s.bk&&val(s)<1){location.hash='g-'+g.id;return say('Выберите книгу на этот месяц')}popK=k;change(g.id,()=>{if(u){u.d=!u.d;s.d=val(s)==1}else{s.d=val(s)<1;s.subs?.forEach(x=>x.d=s.d)}})},
   edit(){const[,a,s,u]=k.split('|');if((G[a]?.lib||G[a]?.auto)&&!u){location.hash='g-'+a;return}openStep({gid:a,sid:s,uid:u})},
   add(){const[a,m]=k.split('|');if(G[a]?.lib||G[a]?.list||G[a]?.auto){location.hash='g-'+a;return}openStep({gid:a,m:+m})},
@@ -325,17 +328,16 @@ view.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dat
   move(){const m=+k;change(goals().filter(g=>!g.list&&g.steps.some(s=>s.m==m&&val(s)<1)).map(g=>g.id),()=>goals().filter(g=>!g.list&&g.steps.some(s=>s.m==m&&val(s)<1)).forEach(g=>g.auto||g.seq?carry(g,m):g.steps.forEach(s=>{if(s.m==m&&val(s)<1){s.m=m+1;s.w=0}})),'Шаги перенесены')}})[b.dataset.a]()};
 $('new').onclick=()=>openGoal();
 
-/* side menu: swipe left to hide, swipe right from the edge to bring back */
-const root=document.documentElement,menu=(on,keep=1)=>{root.classList.toggle('nomenu',!on);if(keep)try{localStorage.setItem('menu',on?1:0)}catch{}};
-try{if(localStorage.getItem('menu')==='0')menu(false,0)}catch{}
-$('hide').onclick=()=>{menu(false);$('menu').focus()};$('menu').onclick=()=>{menu(true);$('hide').focus()};
-{let x0=null,y0=0,swiped=0;const wide=()=>innerWidth>=900,off=()=>root.classList.contains('nomenu'),tabs=$('tabs');
- addEventListener('pointerdown',e=>{swiped=0;x0=null;if(wide()&&!document.querySelector('dialog[open]')&&(off()?e.clientX<40:tabs.contains(e.target))){x0=e.clientX;y0=e.clientY}});
- addEventListener('pointermove',e=>{if(x0==null||off())return;const d=Math.min(0,e.clientX-x0);if(d<-6){tabs.style.transition='none';tabs.style.transform=`translateX(${d}px)`}});
- const end=e=>{if(x0==null)return;const d=e.clientX-x0,flat=Math.abs(d)>Math.abs(e.clientY-y0);x0=null;tabs.style.transition=tabs.style.transform='';if(e.type=='pointerup'&&flat&&(off()?d>45:d<-45)){swiped=1;menu(off())}};
- addEventListener('pointerup',end);addEventListener('pointercancel',end);
- addEventListener('click',e=>{if(swiped){swiped=0;e.preventDefault();e.stopPropagation()}},true);
- let sum=0,wt;addEventListener('wheel',e=>{if(!wide()||Math.abs(e.deltaX)<=Math.abs(e.deltaY)||!(off()?e.clientX<90:tabs.contains(e.target)))return;e.preventDefault();sum+=e.deltaX;clearTimeout(wt);wt=setTimeout(()=>sum=0,200);if(off()?sum<-60:sum>60){menu(off());sum=-1e4}},{passive:false})}
+/* side menu on a laptop: always hidden, slides over the page while the mouse is at the left edge or on it */
+const root=document.documentElement,tabsEl=$('tabs');root.classList.add('nomenu');let pT;
+const peek=on=>{clearTimeout(pT);root.classList.toggle('peek',on)},later=(on,ms)=>{clearTimeout(pT);pT=setTimeout(()=>peek(on),ms)};
+document.addEventListener('pointermove',e=>{if(e.pointerType!='mouse'||innerWidth<900||e.buttons||document.querySelector('dialog[open]'))return;const open=root.classList.contains('peek'),on=tabsEl.contains(e.target)||$('menu').contains(e.target)||e.clientX<14;
+  if(on==open){clearTimeout(pT);pT=0}else if(!pT)pT=setTimeout(()=>{pT=0;peek(on)},on?60:220)});
+root.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse'&&e.clientX>232)later(false,220)});
+$('menu').onclick=()=>{peek(true);$('nY').focus({preventScroll:true})};
+document.addEventListener('pointerdown',e=>{if(!tabsEl.contains(e.target)&&!$('menu').contains(e.target))peek(false)});
+tabsEl.addEventListener('focusout',e=>{if(e.relatedTarget&&!tabsEl.contains(e.relatedTarget))peek(false)});
+tabsEl.addEventListener('click',e=>{if(e.target.closest('a,button'))peek(false)});
 
 /* dialogs */
 const opts=a=>a.map((t,i)=>`<option value="${i+1}">${t}</option>`).join('');
